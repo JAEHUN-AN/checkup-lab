@@ -1,0 +1,19 @@
+v4 자동 확장 폭주 1회차에서 작은 작업자 파드 하나가 메모리 한도로 죽은 기록 — 2026-12-23 01:46 에 읽음
+
+[쿠버네티스 이벤트]
+  01:34:10  pdf-worker-ffdbb45d9-6blqt, -vz76r 생성 (대기열을 보고 1개 → 3개)
+  01:35:07  pdf-worker-ffdbb45d9-6blqt  Startup probe failed: connection refused   (다시 뜨는 중)
+  이 회차의 파드 재시작 1회 (results/v4-auto-storm-20261223-0133.json 근처의 1회)
+
+[커널 기록]  wsl docker-desktop 의 dmesg
+  [750196.429] C2 CompilerThre invoked oom-killer ... constraint=CONSTRAINT_MEMCG
+  [750196.440] Memory cgroup out of memory: Killed process 11945 (java) anon-rss:716244kB, file-rss:26988kB
+  dmesg 의 시계는 실제보다 374초 뒤처져 있다(01:46:52 에 표시를 남겨 맞춤). 맞추면 01:34:57 이다.
+
+해석: 메모리 한도 704MB 인 자바 파드가 뜬 지 약 45초 만에 716MB 를 써서 커널이 죽였다. 힙은 한도의 60%(약 422MB)로 묶었지만,
+      막 뜬 자바는 코드를 기계어로 바꾸느라(C2 컴파일러) 힙 밖의 메모리를 잠깐 많이 쓴다. 늘어난 파드 6개(3회 x 2개) 중 1개였다.
+      만들던 작업은 대기열이 다른 작업자에게 다시 줘서 잃은 PDF 는 없다(접수 4,501건 = 완료 4,501건).
+
+[두 번째]  작은 작업자 3개 고정, 바쁨 부하 묶음(02:32~02:41)에서도 같은 일이 한 번 있었다
+  [753866.304] Memory cgroup out of memory: Killed process 31262 (java) anon-rss:716080kB, file-rss:27136kB   (시계를 맞추면 02:36 무렵, 예열이 끝날 때)
+  그 묶음의 파드 재시작 1회와 맞는다

@@ -1,0 +1,35 @@
+v3 PDF 작업자의 메모리 정리(GC) 기록 — 2026-12-22 18:16 에 읽음
+대상: 폭주 15초째에 지워진 뒤 새로 뜬 pdf-worker 파드 (16:08:25 무렵 시작, 이 파드가 한 일은 그 시험의 PDF 4,213건뿐)
+
+[자바가 고른 설정]  kubectl exec <pdf-worker> -- java -XX:+PrintFlagsFinal -version
+  UseSerialGC true, UseG1GC false, UseParallelGC false, MaxHeapSize 1128267776 (1,076MB), 보이는 CPU 3개
+  JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70 -Duser.timezone=Asia/Seoul   (메모리 한도 1,536MB)
+  예약 파드(512MB, CPU 한도 1): UseSerialGC true, MaxHeapSize 268435456 (256MB), 보이는 CPU 1개
+  v1·v2 조건(3코어·4GB): docker run --cpus 3 -m 4g ... -> UseG1GC true, MaxHeapSize 3007315968
+
+[작업자 파드의 멈춤 시간]  /actuator/prometheus 의 jvm_gc_pause_seconds
+  전체 정리 MarkSweepCompact: Allocation Failure 140번 32.907초, GCLocker 4번 1.006초  -> 144번 33.9초
+  부분 정리 Copy:             Allocation Failure 746번 33.513초, GCLocker 42번 2.051초 -> 788번 35.6초
+  합계 69.5초. 이 파드가 일한 시간은 약 187초(부하 25초째부터 212초째까지) -> 약 37%
+  힙 구성: Eden 301MB, Survivor 37.5MB, Tenured 752MB
+  예약 파드: 부분 정리 298번 1.369초, 전체 정리 없음
+
+[5초 구간마다 끝난 PDF 건수와 한 건의 처리 시간(시작→끝 평균 ms)]  result DB 의 pdf_job, 첫 접수 기준
+  0초 92건 95ms | 5초 97건 93ms | 10초 84건 103ms | 15초 15건 137ms | 20초 0건 (작업자 없음)
+  25초 19건 676ms | 30초 34건 297ms | 35초 44건 205ms | 40초 54건 170ms | 45초 50건 189ms | 50초 62건 139ms | 55초 69건 143ms
+  60초(부하 끝) 109건 79ms | 65초 128건 74ms | 70초 116건 82ms | 75초 128건 72ms | ... | 205초 134건 72ms | 210초 35건 68ms
+  전체 4,501건: 한 건의 처리 시간 중앙값 49ms, 평균 84ms, 95% 270ms. 접수에서 대기열 발행까지 평균 8ms
+  상태·시도 횟수: DONE, attempts 1 이 4,501건 (두 번 만들어진 작업 없음)
+
+[G1 을 지정한 뒤]  2026-12-22 20:57 에 읽음
+대상: 폭주 10분 시험의 pdf-worker 파드 (예열과 PDF 45,001건을 처리, 떠 있던 시간 1,718초)
+  UseG1GC true, MaxHeapSize 1128267776 (1,076MB), ParallelGCThreads 3, ConcGCThreads 1
+  JAVA_TOOL_OPTIONS=-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Duser.timezone=Asia/Seoul
+  멈춤(G1 Young Generation): Evacuation Pause 6,815번 171.6초, Humongous Allocation 3,840번 45.8초, GCLocker 1,517번 36.8초 -> 12,172번 254.2초
+  멈추지 않고 하는 정리(G1 Concurrent GC): 7,948번 58.4초
+  프로세스가 쓴 CPU 시간 3,239.9초 (평균 1.89코어)
+  멈춘 시간 비율: 254.2초 / 1,718초 = 약 15% (Serial 일 때 약 37%)
+
+[폭주 10분의 대기열 길이]  results/v3-storm-20261222-2031-1.jsonl
+  60초 3,234건 | 300초 15,954건 | 600초 31,784건 (최대 31,809건) | 900초 21,410건 | 1,200초 10,981건 | 1,518초 0건
+  부하 중 늘어난 속도 초당 약 53건 -> 작업자는 초당 약 22건을 만들었다. 부하가 끝난 뒤에는 초당 약 35건

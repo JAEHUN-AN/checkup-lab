@@ -1,0 +1,264 @@
+{
+ "version": "v2",
+ "level": "busy",
+ "pdfRate": "",
+ "seconds": 60,
+ "warmCosts": [
+  151.67671084337348,
+  94.59440735694822,
+  67.09230516431924,
+  67.32056952841597
+ ],
+ "results": [
+  {
+   "rate": {
+    "booking": 100,
+    "slots": 300,
+    "pdf": 20
+   },
+   "ready": {
+    "rate": 1,
+    "passes": 1200,
+    "fails": 0
+   },
+   "runMs": 60965.382882,
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 26402,
+   "booking": {
+    "p50": 4.824401,
+    "p95": 27.898287,
+    "p99": 50.927337,
+    "max": 153.291871,
+    "count": 6001,
+    "ok": 6001
+   },
+   "slots": {
+    "p50": 0.938374,
+    "p95": 17.959551,
+    "p99": 37.492632,
+    "max": 83.895278,
+    "count": 18001,
+    "ok": 18001
+   },
+   "pdf": {
+    "p50": 3.3110245000000003,
+    "p95": 18.144337149999995,
+    "p99": 35.58114826999999,
+    "max": 85.055256,
+    "count": 1200,
+    "ok": 1200
+   },
+   "k6": {
+    "cpu": 15.24239,
+    "periods": 613,
+    "throttled": 5
+   },
+   "wallSeconds": 62.69,
+   "freeGB": 4.075946807861328,
+   "appCores": 1.7650529023704524,
+   "dbCores": 0.21684965098289088,
+   "k6Cores": 0.250017129056698,
+   "appThrottled": 0.10932475884244373,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.4974822092416121,
+   "timeline": "results/v2-busy-20261222-1410-1.jsonl",
+   "errorLines": 0,
+   "pdfJobs": {
+    "accepted": 1200,
+    "done": 1200,
+    "failed": 0,
+    "left": 0,
+    "in1s": 1200,
+    "in60s": 1200,
+    "maxAttempts": 1,
+    "p50": 0.0492955,
+    "p95": 0.1239352,
+    "max": 0.329847,
+    "drainSeconds": 0.876
+   }
+  },
+  {
+   "rate": {
+    "booking": 100,
+    "slots": 300,
+    "pdf": 20
+   },
+   "ready": {
+    "rate": 0.9941715237302248,
+    "passes": 1194,
+    "fails": 7
+   },
+   "runMs": 61012.331144,
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 26404,
+   "booking": {
+    "p50": 4.345454,
+    "p95": 28.738365,
+    "p99": 58.73912,
+    "max": 267.120892,
+    "count": 6001,
+    "ok": 6001
+   },
+   "slots": {
+    "p50": 0.96149,
+    "p95": 18.238868,
+    "p99": 40.835545,
+    "max": 232.511704,
+    "count": 18001,
+    "ok": 18001
+   },
+   "pdf": {
+    "p50": 4.864606,
+    "p95": 20.026642,
+    "p99": 54.382843,
+    "max": 169.573628,
+    "count": 1201,
+    "ok": 1201
+   },
+   "k6": {
+    "cpu": 16.111945,
+    "periods": 614,
+    "throttled": 5
+   },
+   "wallSeconds": 62.708,
+   "freeGB": 4.573261260986328,
+   "appCores": 1.6995062318676382,
+   "dbCores": 0.22064379032211168,
+   "k6Cores": 0.26407686278980114,
+   "appThrottled": 0.06796116504854369,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.5338697184953382,
+   "timeline": "results/v2-busy-20261222-1410-2.jsonl",
+   "errorLines": 0,
+   "pdfJobs": {
+    "accepted": 1201,
+    "done": 1201,
+    "failed": 0,
+    "left": 0,
+    "in1s": 1192,
+    "in60s": 1201,
+    "maxAttempts": 1,
+    "p50": 0.051246,
+    "p95": 0.684257,
+    "max": 1.134325,
+    "drainSeconds": 0.956
+   }
+  },
+  {
+   "rate": {
+    "booking": 100,
+    "slots": 300,
+    "pdf": 20
+   },
+   "ready": {
+    "rate": 1,
+    "passes": 1200,
+    "fails": 0
+   },
+   "runMs": 60965.14153,
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 26401,
+   "booking": {
+    "p50": 4.014896,
+    "p95": 23.04041410000001,
+    "p99": 38.771928070000044,
+    "max": 99.986528,
+    "count": 6000,
+    "ok": 6000
+   },
+   "slots": {
+    "p50": 0.852808,
+    "p95": 13.30012,
+    "p99": 28.696875,
+    "max": 62.63073,
+    "count": 18001,
+    "ok": 18001
+   },
+   "pdf": {
+    "p50": 4.5626195,
+    "p95": 13.5374669,
+    "p99": 30.759069199999992,
+    "max": 78.534869,
+    "count": 1200,
+    "ok": 1200
+   },
+   "k6": {
+    "cpu": 14.091622,
+    "periods": 614,
+    "throttled": 4
+   },
+   "wallSeconds": 62.709,
+   "freeGB": 4.883110046386719,
+   "appCores": 1.5178306271045894,
+   "dbCores": 0.18558775910382094,
+   "k6Cores": 0.23114228305474743,
+   "appThrottled": 0.024311183144246355,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.42678988540343943,
+   "timeline": "results/v2-busy-20261222-1410-3.jsonl",
+   "errorLines": 0,
+   "pdfJobs": {
+    "accepted": 1200,
+    "done": 1200,
+    "failed": 0,
+    "left": 0,
+    "in1s": 1200,
+    "in60s": 1200,
+    "maxAttempts": 1,
+    "p50": 0.0456375,
+    "p95": 0.09088299999999999,
+    "max": 0.198777,
+    "drainSeconds": 0.863
+   }
+  }
+ ],
+ "summary": [
+  {
+   "name": "예약 95% ms",
+   "median": 27.898287,
+   "spreadPct": 20.42401707316292
+  },
+  {
+   "name": "조회 95% ms",
+   "median": 17.959551,
+   "spreadPct": 27.499284364069016
+  },
+  {
+   "name": "PDF 접수 95% ms",
+   "median": 18.144337149999995,
+   "spreadPct": 35.764189379604865
+  },
+  {
+   "name": "PDF 접수 중앙값 ms",
+   "median": 4.5626195,
+   "spreadPct": 34.05020953423795
+  },
+  {
+   "name": "앱 CPU 코어",
+   "median": 1.6995062318676382,
+   "spreadPct": 14.546711899619403
+  },
+  {
+   "name": "PDF 완료까지 중앙값 초",
+   "median": 0.0492955,
+   "spreadPct": 11.377306244991942
+  },
+  {
+   "name": "PDF 완료까지 95% 초",
+   "median": 0.1239352,
+   "spreadPct": 478.77761927200675
+  }
+ ]
+}

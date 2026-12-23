@@ -1,0 +1,133 @@
+{
+ "version": "v3",
+ "level": "storm",
+ "pdfRate": "",
+ "seconds": 60,
+ "warmCosts": [
+  831.1804285714301,
+  335.90907522123825,
+  222.7474059701498,
+  181.17115521628511,
+  149.00890506329188,
+  146.56222546972742
+ ],
+ "results": [
+  {
+   "rate": {
+    "booking": 200,
+    "slots": 600,
+    "pdf": 75
+   },
+   "ready": {
+    "rate": 0.0028882470562097314,
+    "passes": 13,
+    "fails": 4488
+   },
+   "runMs": 61023.821549,
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 57004,
+   "booking": {
+    "p50": 8.778111,
+    "p95": 36.62755,
+    "p99": 55.49312,
+    "max": 373.754632,
+    "count": 12001,
+    "ok": 12001
+   },
+   "slots": {
+    "p50": 2.551877,
+    "p95": 23.959208,
+    "p99": 38.402366,
+    "max": 364.946315,
+    "count": 36001,
+    "ok": 36001
+   },
+   "pdf": {
+    "p50": 7.475482,
+    "p95": 31.771941,
+    "p99": 45.02666,
+    "max": 70.450286,
+    "count": 4501,
+    "ok": 4501
+   },
+   "k6": {
+    "cpu": 28.626504,
+    "periods": 614,
+    "throttled": 11
+   },
+   "wallSeconds": 62.764,
+   "freeGB": 2.3509979248046875,
+   "appCores": 2.887422723247775,
+   "dbCores": 0.660489395401697,
+   "k6Cores": 0.46910375773522994,
+   "appThrottled": 0.6592356687898089,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.7680284829253551,
+   "timeline": "results/v3-storm-kill-worker-20261222-1608-1.jsonl",
+   "errorLines": 0,
+   "pdfJobs": {
+    "accepted": 4501,
+    "done": 4501,
+    "failed": 0,
+    "left": 0,
+    "in1s": 13,
+    "in60s": 909,
+    "maxAttempts": 1,
+    "p50": 94.470721,
+    "p95": 145.794531,
+    "max": 151.295675,
+    "drainSeconds": 150.943
+   },
+   "notifyGap": 0,
+   "restarts": 0,
+   "event": "kill-worker@15",
+   "serviceCores": {
+    "booking": 0.8791939219493088,
+    "notification": 0.09044957952310428,
+    "pdf-worker": -2.2115070406011226,
+    "result-api": 0.22383095082028387
+   }
+  }
+ ],
+ "summary": [
+  {
+   "name": "예약 95% ms",
+   "median": 36.62755,
+   "spreadPct": 0
+  },
+  {
+   "name": "조회 95% ms",
+   "median": 23.959208,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 접수 95% ms",
+   "median": 31.771941,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 접수 중앙값 ms",
+   "median": 7.475482,
+   "spreadPct": 0
+  },
+  {
+   "name": "앱 CPU 코어",
+   "median": 2.887422723247775,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 완료까지 중앙값 초",
+   "median": 94.470721,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 완료까지 95% 초",
+   "median": 145.794531,
+   "spreadPct": 0
+  }
+ ]
+}

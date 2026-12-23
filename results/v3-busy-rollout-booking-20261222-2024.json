@@ -1,0 +1,138 @@
+{
+ "version": "v3",
+ "level": "busy",
+ "pdfRate": "",
+ "seconds": 120,
+ "warmCosts": [
+  752.7588415841594,
+  332.38904845814926,
+  244.21840909090852,
+  171.34656392694043,
+  157.23752310924365,
+  148.67981274900345,
+  146.03022612085834
+ ],
+ "results": [
+  {
+   "rate": {
+    "booking": 100,
+    "slots": 300,
+    "pdf": 20
+   },
+   "ready": {
+    "rate": 0.19041666666666668,
+    "passes": 457,
+    "fails": 1943
+   },
+   "runMs": 120992.654217,
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 52802,
+   "booking": {
+    "p50": 8.250685,
+    "p95": 53.508611,
+    "p99": 127.394359,
+    "max": 1334.039693,
+    "count": 12001,
+    "ok": 12001
+   },
+   "slots": {
+    "p50": 2.34901,
+    "p95": 37.49617,
+    "p99": 75.738586,
+    "max": 391.947973,
+    "count": 36001,
+    "ok": 36001
+   },
+   "pdf": {
+    "p50": 6.8655075,
+    "p95": 39.207934199999976,
+    "p99": 46.18690809999997,
+    "max": 114.774023,
+    "count": 2400,
+    "ok": 2400
+   },
+   "k6": {
+    "cpu": 34.647635,
+    "periods": 1214,
+    "throttled": 10
+   },
+   "wallSeconds": 122.859,
+   "freeGB": 3.5331077575683594,
+   "appCores": 2.788399470887855,
+   "dbCores": 0.38096451638568646,
+   "k6Cores": 0.28636147561371417,
+   "appThrottled": 0.6631407648494712,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.6859897712233309,
+   "timeline": "results/v3-busy-rollout-booking-20261222-2024-1.jsonl",
+   "errorLines": 0,
+   "pdfJobs": {
+    "accepted": 2400,
+    "done": 2400,
+    "failed": 0,
+    "left": 0,
+    "in1s": 457,
+    "in60s": 2400,
+    "maxAttempts": 1,
+    "p50": 5.376325,
+    "p95": 12.24340675,
+    "max": 12.630471,
+    "drainSeconds": 1.769
+   },
+   "notifyGap": 0,
+   "restarts": 0,
+   "event": "rollout-booking@15",
+   "rolloutWait": 1.291,
+   "serviceCores": {
+    "booking": 0.849674136544031,
+    "notification": 0.05412023599594654,
+    "pdf-worker": 1.578403418256173,
+    "result-api": 0.0671537875797619
+   },
+   "replacedApps": [
+    "booking"
+   ]
+  }
+ ],
+ "summary": [
+  {
+   "name": "예약 95% ms",
+   "median": 53.508611,
+   "spreadPct": 0
+  },
+  {
+   "name": "조회 95% ms",
+   "median": 37.49617,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 접수 95% ms",
+   "median": 39.207934199999976,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 접수 중앙값 ms",
+   "median": 6.8655075,
+   "spreadPct": 0
+  },
+  {
+   "name": "앱 CPU 코어",
+   "median": 2.788399470887855,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 완료까지 중앙값 초",
+   "median": 5.376325,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 완료까지 95% 초",
+   "median": 12.24340675,
+   "spreadPct": 0
+  }
+ ]
+}

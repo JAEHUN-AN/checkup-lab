@@ -1,0 +1,48 @@
+{
+ "v3": {
+  "app": 2.03,
+  "platform": 0.96,
+  "queue": 0.1,
+  "db": 0.21,
+  "withoutDb": 3.09,
+  "pods": [
+   "booking 245Mi",
+   "booking 245Mi",
+   "notification 216Mi",
+   "pdf-worker 962Mi",
+   "result-api 230Mi"
+  ]
+ },
+ "auto": {
+  "app": 1.76,
+  "platform": 0.97,
+  "queue": 0.1,
+  "db": 0.27,
+  "withoutDb": 2.83,
+  "pods": [
+   "booking 247Mi",
+   "booking 252Mi",
+   "notification 229Mi",
+   "pdf-worker 616Mi",
+   "result-api 234Mi"
+  ]
+ },
+ "monolith-2": {
+  "app": 1.82,
+  "platform": 0.99,
+  "queue": 0.1,
+  "db": 0.34,
+  "withoutDb": 2.91,
+  "pods": [
+   "monolith 711Mi",
+   "monolith 898Mi"
+  ]
+ },
+ "v2": {
+  "app": 1.06,
+  "platform": 0,
+  "queue": 0,
+  "db": 0.41,
+  "withoutDb": 1.06
+ }
+}

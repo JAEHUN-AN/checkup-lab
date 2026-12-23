@@ -1,0 +1,202 @@
+{"at":1.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":1.1,"slotsMs":71,"slotsOk":true,"freeGB":0.88}
+{"at":2,"pg1":"replica@26","pg2":"primary@26"}
+{"at":2.1,"slotsMs":56,"slotsOk":true,"freeGB":0.86}
+{"at":3,"slotsMs":6,"slotsOk":true,"freeGB":0.86}
+{"at":3,"pg1":"replica@26","pg2":"primary@26"}
+{"at":4,"slotsMs":13,"slotsOk":true,"freeGB":0.85}
+{"at":4,"pg1":"replica@26","pg2":"primary@26"}
+{"at":5,"slotsMs":10,"slotsOk":true,"freeGB":0.81}
+{"at":5,"pg1":"replica@26","pg2":"primary@26"}
+{"at":6,"pg1":"replica@26","pg2":"primary@26"}
+{"at":6,"slotsMs":20,"slotsOk":true,"freeGB":0.66}
+{"at":7,"slotsMs":8,"slotsOk":true,"freeGB":0.63}
+{"at":7,"pg1":"replica@26","pg2":"primary@26"}
+{"at":8,"pg1":"replica@26","pg2":"primary@26"}
+{"at":8.1,"slotsMs":23,"slotsOk":true,"freeGB":0.62}
+{"at":9.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":9.1,"slotsMs":13,"slotsOk":true,"freeGB":0.61}
+{"at":10.1,"slotsMs":8,"slotsOk":true,"freeGB":0.62}
+{"at":10.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":11.1,"slotsMs":6,"slotsOk":true,"freeGB":0.6}
+{"at":11.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":12.1,"slotsMs":6,"slotsOk":true,"freeGB":0.59}
+{"at":12.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":13.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":13.1,"slotsMs":19,"slotsOk":true,"freeGB":0.63}
+{"at":14.1,"slotsMs":5,"slotsOk":true,"freeGB":0.61}
+{"at":14.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":15.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":15.1,"slotsMs":25,"slotsOk":true,"freeGB":0.61}
+{"at":16.1,"pg1":"replica@26","pg2":"primary@26"}
+{"at":16.1,"slotsMs":33,"slotsOk":true,"freeGB":0.6}
+{"at":18,"pg1":"replica@26","pg2":"답 없음"}
+{"at":19,"pg1":"replica@26","pg2":"답 없음"}
+{"at":20,"pg1":"replica@26","pg2":"답 없음"}
+{"at":20.2,"slotsMs":3131,"slotsOk":false,"freeGB":0.41}
+{"at":20.8,"slotsMs":2644,"slotsOk":false,"freeGB":0.4}
+{"at":21,"pg1":"replica@26","pg2":"답 없음"}
+{"at":21.3,"slotsMs":154,"slotsOk":false,"freeGB":0.58}
+{"at":21.3,"slotsMs":1185,"slotsOk":false,"freeGB":0.58}
+{"at":22,"pg1":"replica@26","pg2":"답 없음"}
+{"at":22.1,"slotsMs":5,"slotsOk":false,"freeGB":0.57}
+{"at":22.8,"slotsMs":3670,"slotsOk":false,"freeGB":0.54}
+{"at":23,"pg1":"replica@26","pg2":"답 없음"}
+{"at":23.2,"slotsMs":3,"slotsOk":false,"freeGB":0.54}
+{"at":24.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":24.2,"slotsMs":4,"slotsOk":false,"freeGB":0.5}
+{"at":25.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":25.2,"slotsMs":5,"slotsOk":false,"freeGB":0.52}
+{"at":26.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":26.2,"slotsMs":5,"slotsOk":false,"freeGB":0.52}
+{"at":27.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":27.2,"slotsMs":5,"slotsOk":false,"freeGB":0.53}
+{"at":28.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":28.2,"slotsMs":4,"slotsOk":false,"freeGB":0.53}
+{"at":29.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":29.2,"slotsMs":6,"slotsOk":false,"freeGB":0.54}
+{"at":30.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":30.2,"slotsMs":4,"slotsOk":false,"freeGB":0.56}
+{"at":31.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":31.2,"slotsMs":5,"slotsOk":false,"freeGB":0.57}
+{"at":32.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":32.2,"slotsMs":5,"slotsOk":false,"freeGB":0.57}
+{"at":33.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":34.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":34.3,"slotsMs":8,"slotsOk":false,"freeGB":0.57}
+{"at":35.1,"pg1":"replica@26","pg2":"답 없음"}
+{"at":35.2,"slotsMs":2003,"slotsOk":false,"freeGB":0.56}
+{"at":35.3,"slotsMs":5,"slotsOk":false,"freeGB":0.56}
+{"at":36.2,"pg1":"replica@26","pg2":"답 없음"}
+{"at":36.3,"slotsMs":5,"slotsOk":false,"freeGB":0.57}
+{"at":37.2,"pg1":"replica@26","pg2":"답 없음"}
+{"at":37.3,"slotsMs":6,"slotsOk":false,"freeGB":0.57}
+{"at":38.2,"pg1":"replica@26","pg2":"답 없음"}
+{"at":38.3,"slotsMs":7,"slotsOk":false,"freeGB":0.56}
+{"at":39.2,"pg1":"replica@26","pg2":"답 없음"}
+{"at":39.3,"slotsMs":5,"slotsOk":false,"freeGB":0.56}
+{"at":40.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":40.3,"slotsMs":8,"slotsOk":false,"freeGB":0.56}
+{"at":41.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":41.3,"slotsMs":5,"slotsOk":true,"freeGB":0.57}
+{"at":42.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":42.3,"slotsMs":14,"slotsOk":true,"freeGB":0.56}
+{"at":43.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":43.4,"slotsMs":40,"slotsOk":true,"freeGB":0.48}
+{"at":44.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":44.4,"slotsMs":46,"slotsOk":true,"freeGB":0.5}
+{"at":45.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":45.4,"slotsMs":35,"slotsOk":true,"freeGB":0.49}
+{"at":46.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":46.4,"slotsMs":14,"slotsOk":true,"freeGB":0.38}
+{"at":47.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":47.4,"slotsMs":20,"slotsOk":true,"freeGB":0.42}
+{"at":48.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":48.4,"slotsMs":13,"slotsOk":true,"freeGB":0.28}
+{"at":49.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":49.4,"slotsMs":12,"slotsOk":true,"freeGB":0.37}
+{"at":50.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":50.5,"slotsMs":84,"slotsOk":true,"freeGB":0.37}
+{"at":51.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":51.4,"slotsMs":10,"slotsOk":true,"freeGB":0.46}
+{"at":52.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":52.4,"slotsMs":4,"slotsOk":true,"freeGB":0.5}
+{"at":53.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":53.4,"slotsMs":8,"slotsOk":true,"freeGB":0.46}
+{"at":54.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":54.4,"slotsMs":13,"slotsOk":true,"freeGB":0.44}
+{"at":55.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":55.4,"slotsMs":7,"slotsOk":true,"freeGB":0.44}
+{"at":56.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":56.4,"slotsMs":4,"slotsOk":true,"freeGB":0.44}
+{"at":57.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":57.4,"slotsMs":5,"slotsOk":true,"freeGB":0.4}
+{"at":58.3,"pg1":"primary@27","pg2":"답 없음"}
+{"at":58.5,"slotsMs":12,"slotsOk":true,"freeGB":0.38}
+{"at":59.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":59.5,"slotsMs":16,"slotsOk":true,"freeGB":0.37}
+{"at":60.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":60.5,"slotsMs":18,"slotsOk":true,"freeGB":0.38}
+{"at":61.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":61.5,"slotsMs":10,"slotsOk":true,"freeGB":0.39}
+{"at":62.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":62.5,"slotsMs":14,"slotsOk":true,"freeGB":0.39}
+{"at":63.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":63.5,"slotsMs":6,"slotsOk":true,"freeGB":0.4}
+{"at":63.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":64.5,"slotsMs":7,"slotsOk":true,"freeGB":0.35}
+{"at":65.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":65.5,"slotsMs":13,"slotsOk":true,"freeGB":0.35}
+{"at":66.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":66.5,"slotsMs":6,"slotsOk":true,"freeGB":0.31}
+{"at":67.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":67.5,"slotsMs":11,"slotsOk":true,"freeGB":0.34}
+{"at":68.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":68.5,"slotsMs":11,"slotsOk":true,"freeGB":0.36}
+{"at":69.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":69.5,"slotsMs":4,"slotsOk":true,"freeGB":0.41}
+{"at":70.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":70.6,"slotsMs":40,"slotsOk":true,"freeGB":0.41}
+{"at":71.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":71.5,"slotsMs":9,"slotsOk":true,"freeGB":0.4}
+{"at":72.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":72.5,"slotsMs":6,"slotsOk":true,"freeGB":0.35}
+{"at":72.8,"pg1":"primary@27","pg2":"답 없음"}
+{"at":73.6,"slotsMs":33,"slotsOk":true,"freeGB":0.34}
+{"at":74.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":74.6,"slotsMs":25,"slotsOk":true,"freeGB":0.34}
+{"at":75.4,"pg1":"primary@27","pg2":"답 없음"}
+{"at":75.6,"slotsMs":7,"slotsOk":true,"freeGB":0.41}
+{"at":75.8,"pg1":"primary@27","pg2":"답 없음"}
+{"at":76.6,"slotsMs":11,"slotsOk":true,"freeGB":0.4}
+{"at":77.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":77.6,"slotsMs":14,"slotsOk":true,"freeGB":0.42}
+{"at":78.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":78.6,"slotsMs":8,"slotsOk":true,"freeGB":0.42}
+{"at":78.9,"pg1":"primary@27","pg2":"답 없음"}
+{"at":79.6,"slotsMs":5,"slotsOk":true,"freeGB":0.46}
+{"at":80.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":80.6,"slotsMs":5,"slotsOk":true,"freeGB":0.45}
+{"at":81.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":81.6,"slotsMs":18,"slotsOk":true,"freeGB":0.44}
+{"at":82.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":82.6,"slotsMs":5,"slotsOk":true,"freeGB":0.44}
+{"at":83.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":83.6,"slotsMs":5,"slotsOk":true,"freeGB":0.44}
+{"at":84.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":84.6,"slotsMs":14,"slotsOk":true,"freeGB":0.44}
+{"at":85,"pg1":"primary@27","pg2":"답 없음"}
+{"at":85.6,"slotsMs":5,"slotsOk":true,"freeGB":0.4}
+{"at":86.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":86.6,"slotsMs":17,"slotsOk":true,"freeGB":0.39}
+{"at":87.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":87.6,"slotsMs":4,"slotsOk":true,"freeGB":0.39}
+{"at":88.1,"pg1":"primary@27","pg2":"답 없음"}
+{"at":88.6,"slotsMs":3,"slotsOk":true,"freeGB":0.4}
+{"at":89.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":89.6,"slotsMs":6,"slotsOk":true,"freeGB":0.4}
+{"at":90.5,"pg1":"primary@27","pg2":"답 없음"}
+{"at":90.7,"slotsMs":6,"slotsOk":true,"freeGB":0.45}
+{"at":91.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":91.7,"slotsMs":5,"slotsOk":true,"freeGB":0.45}
+{"at":92.6,"pg1":"primary@27","pg2":"답 없음"}
+{"at":92.7,"slotsMs":4,"slotsOk":true,"freeGB":0.46}
+{"at":93.6,"pg1":"primary@27","pg2":"답 없음"}
+{"at":93.7,"slotsMs":4,"slotsOk":true,"freeGB":0.49}
+{"at":94.2,"pg1":"primary@27","pg2":"답 없음"}
+{"at":94.7,"slotsMs":4,"slotsOk":true,"freeGB":0.52}
+{"at":95.6,"pg1":"primary@27","pg2":"답 없음"}
+{"at":95.7,"slotsMs":6,"slotsOk":true,"freeGB":0.53}
+{"at":96.3,"pg1":"primary@27","pg2":"replica@26"}
+{"at":96.7,"slotsMs":4,"slotsOk":true,"freeGB":0.5}
+{"at":96.7,"pg1":"primary@27","pg2":"replica:stopping@?"}
+{"at":97.7,"slotsMs":5,"slotsOk":true,"freeGB":0.51}
+{"at":97.7,"pg1":"primary@27","pg2":"replica:stopped@?"}
+{"at":98.7,"slotsMs":4,"slotsOk":true,"freeGB":0.45}
+{"at":98.7,"pg1":"primary@27","pg2":"replica:stopped@?"}
+{"at":99.7,"slotsMs":14,"slotsOk":true,"freeGB":0.46}
+{"at":100.6,"pg1":"primary@27","pg2":"답 없음"}
+{"at":100.7,"slotsMs":6,"slotsOk":true,"freeGB":0.41}
+{"at":101.6,"pg1":"primary@27","pg2":"답 없음"}
+{"at":101.7,"slotsMs":5,"slotsOk":true,"freeGB":0.4}
+{"at":101.7,"pg1":"primary@27","pg2":"replica@27"}

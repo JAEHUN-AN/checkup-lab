@@ -1,0 +1,3 @@
+{"at":1797984391016,"done":1797984391238,"label":"판정자(etcd) 를 죽임","ok":false,"note":"template parsing error: template: :1:35: executing \"\" at <\"checkup-lab_default\">: nil data; no entry for key \"IPAddress\"\n"}
+{"at":1797984431012,"done":1797984431415,"label":"판정자(etcd) 를 다시 켬","ok":false,"note":"template parsing error: template: :1:35: executing \"\" at <\"checkup-lab_default\">: nil data; no entry for key \"IPAddress\"\n"}
+{"at":1797984431882,"done":1797984431882,"label":"다시 둘이 됨","ok":true}

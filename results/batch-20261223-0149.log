@@ -1,0 +1,151 @@
+1시 49분 12초 묶음 "stage6-poison": 6단계 보강: 만드는 쪽을 계속 죽이는 PDF 한 건. 시험 4개, 약 29분
+1시 49분 32초 클러스터를 켠다
+1시 50분 37초 시작: v3 poison (3번 제한)
+1시 50분 37초   | v3 / busy: 90초씩 1번, 시작 전 여유 메모리 4.1GB
+1시 53분 0초   | 예열: PDF 한 건당 앱 CPU 797 → 340 → 235 → 180ms
+1시 55분 40초   | 1회: 응답 50/95/99% ms 예약 6/21/37, 조회 2/11/27, PDF 접수 6/13/41 | CPU 앱 1.82 DB 0.31 k6 0.27코어, 앱 제한 걸림 35%, 노트북 전체 57% | 요청 39602, 실패 0, 못 보냄 0, 겹친 예약 0, 앱 오류 로그 1줄 | 정원 초과 0, 합계 차이 0, 알림 차이 0 | 여유 3.4GB
+1시 55분 40초   |      예정한 요청 중 성공: 예약 9001/9000 (100.0%) 조회 27001/27000 (100.0%) PDF 접수 1800/1800 (100.0%)
+1시 55분 40초   |      서비스별 CPU: booking 0.44, notification 0.05, pdf-worker 0.79, result-api 0.07코어 | 파드 재시작 3회 | 측정 중 파드가 바뀐 서비스: pdf-worker (내려간 파드가 쓴 CPU 는 빠져 있다)
+1시 55분 40초   |      사고: 14.2초 만들 때마다 프로세스를 죽이는 PDF 한 건을 접수
+1시 55분 40초   |      실패한 요청: 예약 0건, 조회 0건, PDF 접수 0건 | 한 건도 처리하지 못한 가장 긴 시간: 예약 없음, PDF 접수 없음, PDF 완성 54초(15초부터)
+1시 55분 40초   |      잃은 것: 예약 0건, PDF 0건 | 저장됐지만 답을 못 받은 예약 0건, PDF 접수 1건 | 다시 만든 PDF 2건
+1시 55분 40초   |      시험 밖: 윈도우 쪽 다른 프로그램 1.4코어(쉴 때 0.8), 다른 컨테이너 0.0, Ubuntu 배포판 0.0, 가상 머신 나머지 0.0코어, 여유 메모리 최저 2.9GB, CPU 속도 177%
+1시 55분 40초   |      PDF 작업: 접수 1801, 완료 1800, 실패 1, 남음 0 | 예정한 PDF 중 1초 안에 완료 15.8%, 60초 안에 69.3% | 완료까지 중앙값 55.84초, 95% 62.43초, 최대 62.6초 | 부하가 끝나고 45초 뒤에 대기열이 비었다 | 1초 뒤 받으러 갔을 때 준비됨 15.8%
+1시 55분 40초   | 편차 (가장 큰 값과 작은 값의 차이 ÷ 중앙값)
+1시 55분 40초   |   예약 95% ms: 중앙값 21.01, 편차 0%
+1시 55분 40초   |   조회 95% ms: 중앙값 10.88, 편차 0%
+1시 55분 40초   |   PDF 접수 95% ms: 중앙값 12.68, 편차 0%
+1시 55분 40초   |   PDF 접수 중앙값 ms: 중앙값 5.81, 편차 0%
+1시 55분 40초   |   앱 CPU 코어: 중앙값 1.82, 편차 0%
+1시 55분 40초   |   PDF 완료까지 중앙값 초: 중앙값 55.84, 편차 0%
+1시 55분 40초   |   PDF 완료까지 95% 초: 중앙값 62.43, 편차 0%
+1시 55분 40초   | 저장: results/v3-busy-poison-20261223-0153.json
+1시 55분 40초 앱을 monolith-2 모양으로 바꾼다
+1시 56분 33초 시작: v2x2 poison (3번 제한)
+1시 56분 33초   | v2x2 / busy: 200초씩 1번, 시작 전 여유 메모리 3.4GB
+1시 58분 39초   | 예열: PDF 한 건당 앱 CPU 686 → 318 → 261 → 175ms
+2시 3분 0초   | 1회: 응답 50/95/99% ms 예약 11/73/177, 조회 4/54/108, PDF 접수 8/69/148 | CPU 앱 2.73 DB 0.27 k6 0.28코어, 앱 제한 걸림 76%, 노트북 전체 71% | 요청 87992, 실패 250, 못 보냄 0, 겹친 예약 2, 앱 오류 로그 1줄 | 정원 초과 0, 합계 차이 0, 알림 차이 0 | 여유 1.3GB
+2시 3분 0초   |      예정한 요청 중 성공: 예약 19960/20000 (99.8%) 조회 59802/60000 (99.7%) PDF 접수 3990/4000 (99.8%)
+2시 3분 0초   |      서비스별 CPU: monolith 1.63코어 | 파드 재시작 3회 | 측정 중 파드가 바뀐 서비스: monolith (내려간 파드가 쓴 CPU 는 빠져 있다)
+2시 3분 0초   |      사고: 14.1초 만들 때마다 프로세스를 죽이는 PDF 한 건을 접수
+2시 3분 0초   |      실패한 요청: 예약 40건(14.2~134.9초), 조회 199건(14.2~135.0초), PDF 접수 11건(14.2~134.9초) | 한 건도 처리하지 못한 가장 긴 시간: 예약 없음, PDF 접수 없음, PDF 완성 없음
+2시 3분 0초   |      잃은 것: 예약 0건, PDF 0건 | 저장됐지만 답을 못 받은 예약 0건, PDF 접수 1건 | 다시 만든 PDF 1건
+2시 3분 0초   |      시험 밖: 윈도우 쪽 다른 프로그램 2.1코어(쉴 때 1.9), 다른 컨테이너 0.0, Ubuntu 배포판 0.0, 가상 머신 나머지 0.0코어, 여유 메모리 최저 0.9GB, CPU 속도 177%
+2시 3분 0초   |      PDF 작업: 접수 3991, 완료 3990, 실패 1, 남음 0 | 예정한 PDF 중 1초 안에 완료 7.8%, 60초 안에 96.2% | 완료까지 중앙값 41.64초, 95% 59.71초, 최대 60.6초 | 부하가 끝나고 39초 뒤에 대기열이 비었다 | 1초 뒤 받으러 갔을 때 준비됨 7.6%
+2시 3분 0초   | 편차 (가장 큰 값과 작은 값의 차이 ÷ 중앙값)
+2시 3분 0초   |   예약 95% ms: 중앙값 73.42, 편차 0%
+2시 3분 0초   |   조회 95% ms: 중앙값 53.64, 편차 0%
+2시 3분 0초   |   PDF 접수 95% ms: 중앙값 69.49, 편차 0%
+2시 3분 0초   |   PDF 접수 중앙값 ms: 중앙값 8.06, 편차 0%
+2시 3분 0초   |   앱 CPU 코어: 중앙값 2.73, 편차 0%
+2시 3분 0초   |   PDF 완료까지 중앙값 초: 중앙값 41.64, 편차 0%
+2시 3분 0초   |   PDF 완료까지 95% 초: 중앙값 59.71, 편차 0%
+2시 3분 0초   | 저장: results/v2x2-busy-poison-20261223-0158.json
+2시 3분 0초 클러스터를 멈추고 DB 만 켠다
+2시 3분 37초 시작: v2 poison (3번 제한)
+2시 3분 37초   | v2 / busy: 90초씩 1번, 시작 전 여유 메모리 7.0GB
+2시 5분 33초   | 예열: PDF 한 건당 앱 CPU 383 → 240 → 167 → 114ms
+2시 7분 26초   | 1회: 응답 50/95/99% ms 예약 6/66/672, 조회 2/52/396, PDF 접수 5/67/379 | CPU 앱 2.13 DB 0.20 k6 0.26코어, 앱 제한 걸림 83%, 노트북 전체 59% | 요청 39333, 실패 5753, 못 보냄 0, 겹친 예약 0, 앱 오류 로그 2줄 | 정원 초과 0, 합계 차이 0, 알림 차이 0 | 여유 5.1GB
+2시 7분 26초   |      예정한 요청 중 성공: 예약 7587/9000 (84.3%) 조회 22933/27000 (84.9%) PDF 접수 1530/1800 (85.0%)
+2시 7분 26초   |      사고: 14.2초 만들 때마다 프로세스를 죽이는 PDF 한 건을 접수
+2시 7분 26초   |      실패한 요청: 예약 1414건(14.3~28.5초), 조회 4068건(14.3~28.5초), PDF 접수 271건(14.4~28.5초) | 한 건도 처리하지 못한 가장 긴 시간: 예약 9초(15초부터), PDF 접수 4초(19초부터), PDF 완성 17초(15초부터)
+2시 7분 26초   |      잃은 것: 예약 0건, PDF 0건 | 저장됐지만 답을 못 받은 예약 10건, PDF 접수 7건 | 다시 만든 PDF 2건
+2시 7분 26초   |      시험 밖: 윈도우 쪽 다른 프로그램 1.5코어(쉴 때 1.2), 다른 컨테이너 0.0, Ubuntu 배포판 0.0, 가상 머신 나머지 3.9코어, 여유 메모리 최저 4.6GB, CPU 속도 177%
+2시 7분 26초   |      PDF 작업: 접수 1537, 완료 1535, 실패 2, 남음 0 | 예정한 PDF 중 1초 안에 완료 15.8%, 60초 안에 85.3% | 완료까지 중앙값 9.38초, 95% 12.15초, 최대 18.4초 | 부하가 끝나고 3초 뒤에 대기열이 비었다 | 1초 뒤 받으러 갔을 때 준비됨 17.5%
+2시 7분 26초   | 편차 (가장 큰 값과 작은 값의 차이 ÷ 중앙값)
+2시 7분 26초   |   예약 95% ms: 중앙값 66.20, 편차 0%
+2시 7분 26초   |   조회 95% ms: 중앙값 51.58, 편차 0%
+2시 7분 26초   |   PDF 접수 95% ms: 중앙값 66.68, 편차 0%
+2시 7분 26초   |   PDF 접수 중앙값 ms: 중앙값 4.65, 편차 0%
+2시 7분 26초   |   앱 CPU 코어: 중앙값 2.13, 편차 0%
+2시 7분 26초   |   PDF 완료까지 중앙값 초: 중앙값 9.38, 편차 0%
+2시 7분 26초   |   PDF 완료까지 95% 초: 중앙값 12.15, 편차 0%
+2시 7분 26초   | 저장: results/v2-busy-poison-20261223-0205.json
+2시 7분 45초 시작: v2 poison (횟수 제한 없음)
+2시 7분 45초   | v2 / busy: 90초씩 1번, 시작 전 여유 메모리 5.1GB
+2시 9분 40초   | 예열: PDF 한 건당 앱 CPU 388 → 198 → 139 → 116ms
+2시 11분 34초   | node:internal/errors:985
+2시 11분 34초   |   const err = new Error(message);
+2시 11분 34초   |               ^
+2시 11분 34초   | Error: Command failed: docker exec checkup-lab-app-1 cat /sys/fs/cgroup/cpu.stat
+2시 11분 34초   | Error response from daemon: Container 607bcc2719f8cab4b248cc17f1aabb41b0a1864ff125992791aef9201ac9a170 is restarting, wait until the container is running
+2시 11분 34초   |     at genericNodeError (node:internal/errors:985:15)
+2시 11분 34초   |     at wrappedFn (node:internal/errors:539:14)
+2시 11분 34초   |     at checkExecSyncError (node:child_process:925:11)
+2시 11분 34초   |     at execFileSync (node:child_process:961:15)
+2시 11분 34초   |     at command (file:///C:/workspace/checkup-lab/load/run.mjs:34:18)
+2시 11분 34초   |     at docker (file:///C:/workspace/checkup-lab/load/run.mjs:38:29)
+2시 11분 34초   |     at cpu (file:///C:/workspace/checkup-lab/load/run.mjs:46:32)
+2시 11분 34초   |     at file:///C:/workspace/checkup-lab/load/run.mjs:191:42 {
+2시 11분 34초   |   status: 1,
+2시 11분 34초   |   signal: null,
+2시 11분 34초   |   output: [
+2시 11분 34초   |     null,
+2시 11분 34초   |     '',
+2시 11분 34초   |     'Error response from daemon: Container 607bcc2719f8cab4b248cc17f1aabb41b0a1864ff125992791aef9201ac9a170 is restarting, wait until the container is running\n'
+2시 11분 34초   |   ],
+2시 11분 34초   |   pid: 6424,
+2시 11분 34초   |   stdout: '',
+2시 11분 34초   |   stderr: 'Error response from daemon: Container 607bcc2719f8cab4b248cc17f1aabb41b0a1864ff125992791aef9201ac9a170 is restarting, wait until the container is running\n'
+2시 11분 34초   | }
+2시 11분 34초   | Node.js v24.14.1
+2시 11분 34초 쓰지 않는다: 측정 도구가 결과를 내지 못했다
+2시 12분 1초 시작: v2 poison (횟수 제한 없음) (2번째 시도)
+2시 12분 1초   | v2 / busy: 90초씩 1번, 시작 전 여유 메모리 6.1GB
+2시 13분 56초   | 예열: PDF 한 건당 앱 CPU 381 → 198 → 140 → 117ms
+2시 15분 49초   | node:internal/errors:985
+2시 15분 49초   |   const err = new Error(message);
+2시 15분 49초   |               ^
+2시 15분 49초   | Error: Command failed: docker exec checkup-lab-app-1 cat /sys/fs/cgroup/cpu.stat
+2시 15분 49초   | Error response from daemon: Container e42feb7501e7864c8284884a337dad846f7e99ca7bee596206e9ede39f5aab6b is restarting, wait until the container is running
+2시 15분 49초   |     at genericNodeError (node:internal/errors:985:15)
+2시 15분 49초   |     at wrappedFn (node:internal/errors:539:14)
+2시 15분 49초   |     at checkExecSyncError (node:child_process:925:11)
+2시 15분 49초   |     at execFileSync (node:child_process:961:15)
+2시 15분 49초   |     at command (file:///C:/workspace/checkup-lab/load/run.mjs:34:18)
+2시 15분 49초   |     at docker (file:///C:/workspace/checkup-lab/load/run.mjs:38:29)
+2시 15분 49초   |     at cpu (file:///C:/workspace/checkup-lab/load/run.mjs:46:32)
+2시 15분 49초   |     at file:///C:/workspace/checkup-lab/load/run.mjs:191:42 {
+2시 15분 49초   |   status: 1,
+2시 15분 49초   |   signal: null,
+2시 15분 49초   |   output: [
+2시 15분 49초   |     null,
+2시 15분 49초   |     '',
+2시 15분 49초   |     'Error response from daemon: Container e42feb7501e7864c8284884a337dad846f7e99ca7bee596206e9ede39f5aab6b is restarting, wait until the container is running\n'
+2시 15분 49초   |   ],
+2시 15분 49초   |   pid: 18076,
+2시 15분 49초   |   stdout: '',
+2시 15분 49초   |   stderr: 'Error response from daemon: Container e42feb7501e7864c8284884a337dad846f7e99ca7bee596206e9ede39f5aab6b is restarting, wait until the container is running\n'
+2시 15분 49초   | }
+2시 15분 49초   | Node.js v24.14.1
+2시 15분 49초 쓰지 않는다: 측정 도구가 결과를 내지 못했다
+2시 16분 16초 시작: v2 poison (횟수 제한 없음) (3번째 시도)
+2시 16분 17초   | v2 / busy: 90초씩 1번, 시작 전 여유 메모리 7.2GB
+2시 18분 11초   | 예열: PDF 한 건당 앱 CPU 363 → 203 → 138 → 113ms
+2시 20분 5초   | node:internal/errors:985
+2시 20분 5초   |   const err = new Error(message);
+2시 20분 5초   |               ^
+2시 20분 5초   | Error: Command failed: docker exec checkup-lab-app-1 cat /sys/fs/cgroup/cpu.stat
+2시 20분 5초   | Error response from daemon: Container 975c21cf04b0f067bb787ff9be242cf9de852ea3e5b518593e73a67b19bb0fc7 is restarting, wait until the container is running
+2시 20분 5초   |     at genericNodeError (node:internal/errors:985:15)
+2시 20분 5초   |     at wrappedFn (node:internal/errors:539:14)
+2시 20분 5초   |     at checkExecSyncError (node:child_process:925:11)
+2시 20분 5초   |     at execFileSync (node:child_process:961:15)
+2시 20분 5초   |     at command (file:///C:/workspace/checkup-lab/load/run.mjs:34:18)
+2시 20분 5초   |     at docker (file:///C:/workspace/checkup-lab/load/run.mjs:38:29)
+2시 20분 5초   |     at cpu (file:///C:/workspace/checkup-lab/load/run.mjs:46:32)
+2시 20분 5초   |     at file:///C:/workspace/checkup-lab/load/run.mjs:191:42 {
+2시 20분 5초   |   status: 1,
+2시 20분 5초   |   signal: null,
+2시 20분 5초   |   output: [
+2시 20분 5초   |     null,
+2시 20분 5초   |     '',
+2시 20분 5초   |     'Error response from daemon: Container 975c21cf04b0f067bb787ff9be242cf9de852ea3e5b518593e73a67b19bb0fc7 is restarting, wait until the container is running\n'
+2시 20분 5초   |   ],
+2시 20분 5초   |   pid: 15992,
+2시 20분 5초   |   stdout: '',
+2시 20분 5초   |   stderr: 'Error response from daemon: Container 975c21cf04b0f067bb787ff9be242cf9de852ea3e5b518593e73a67b19bb0fc7 is restarting, wait until the container is running\n'
+2시 20분 5초   | }
+2시 20분 5초   | Node.js v24.14.1
+2시 20분 5초 쓰지 않는다: 측정 도구가 결과를 내지 못했다
+2시 20분 13초 보고서: results/batch-20261223-0149.md

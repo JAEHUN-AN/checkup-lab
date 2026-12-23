@@ -1,0 +1,84 @@
+{
+ "version": "v1",
+ "level": "storm",
+ "pdfRate": "0",
+ "seconds": 60,
+ "warmCosts": [
+  174.8388275058275,
+  108.94559712230215,
+  85.40333144796381,
+  69.04983746556475,
+  74.22711735700193
+ ],
+ "results": [
+  {
+   "rate": {
+    "booking": 200,
+    "slots": 600,
+    "pdf": 0
+   },
+   "dropped": 0,
+   "failed": 0,
+   "conflicts": 0,
+   "total": 48002,
+   "booking": {
+    "p50": 3.737338,
+    "p95": 13.402934,
+    "p99": 94.50104,
+    "max": 290.581358,
+    "count": 12001,
+    "ok": 12001
+   },
+   "slots": {
+    "p50": 0.701235,
+    "p95": 2.394912,
+    "p99": 60.557186,
+    "max": 361.281747,
+    "count": 36001,
+    "ok": 36001
+   },
+   "pdf": {
+    "ok": 0
+   },
+   "k6": {
+    "cpu": 20.495487,
+    "periods": 603,
+    "throttled": 6
+   },
+   "wallSeconds": 61.788,
+   "freeGB": 3.360504150390625,
+   "appCores": 0.7258985499999995,
+   "dbCores": 0.25058786666666666,
+   "k6Cores": 0.34159145,
+   "appThrottled": 0.026272577996715927,
+   "overbooked": 0,
+   "countGap": 0,
+   "recovered": true,
+   "laptop": 0.4863993954847299,
+   "timeline": "results/v1-storm-pdf0-20261222-1309-1.jsonl"
+  }
+ ],
+ "summary": [
+  {
+   "name": "예약 95% ms",
+   "median": 13.402934,
+   "spreadPct": 0
+  },
+  {
+   "name": "조회 95% ms",
+   "median": 2.394912,
+   "spreadPct": 0
+  },
+  {
+   "name": "PDF 95% ms"
+  },
+  {
+   "name": "PDF 중앙값 ms"
+  },
+  {
+   "name": "앱 CPU 코어",
+   "median": 0.7258985499999995,
+   "spreadPct": 0
+  }
+ ]
+}
