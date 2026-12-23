@@ -1,0 +1,69 @@
+# 결과지 서비스의 접수 쪽: PDF 접수, 상태, 파일 받기
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result-api
+  namespace: checkup
+  labels: {app.kubernetes.io/name: result-api, app.kubernetes.io/part-of: checkup}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: result-api}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}      # 새 파드가 준비된 뒤에 옛 파드를 내린다
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: result-api, app.kubernetes.io/part-of: checkup}
+    spec:
+      nodeSelector: {role: app}        # 3코어·4GB 로 묶어 둔 노드에서만 돈다
+      tolerations:                     # 그 노드는 앱 파드만 받도록 막아 두었다
+        - {key: dedicated, value: app, effect: NoSchedule}
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: app
+          image: checkup-result:v3
+          imagePullPolicy: Never         # k3d image import 로 넣은 이미지만 쓴다
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: manage, containerPort: 8081}
+          envFrom:
+            - configMapRef: {name: checkup-config}
+          env:
+            - {name: DB_NAME, value: result}
+            - {name: DB_USER, value: result_svc}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: checkup-secrets, key: RESULT_DB_PASSWORD}}
+            - name: RABBIT_PASSWORD
+              valueFrom: {secretKeyRef: {name: checkup-secrets, key: RABBIT_PASSWORD}}
+            - {name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=50 -Duser.timezone=Asia/Seoul"}
+            - {name: API_ENABLED, value: "true"}
+            - {name: WORKER_ENABLED, value: "false"}
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}      # requests = 붐빌 때도 보장받는 몫
+            limits: {cpu: "1", memory: 512Mi}       # limits = 넘지 못하는 상한
+          startupProbe:                  # 처음 뜰 때는 느리다. 최대 2분 기다린다
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:                # 준비된 파드에만 요청을 보낸다
+            httpGet: {path: /actuator/health/readiness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}       # 내려가기 전에 새 요청이 끊길 시간을 준다
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result-api
+  namespace: checkup
+spec:
+  selector: {app.kubernetes.io/name: result-api}
+  ports:
+    - {name: http, port: 80, targetPort: http}

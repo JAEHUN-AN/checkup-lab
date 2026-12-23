@@ -1,0 +1,26 @@
+spring:
+  application.name: booking
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:15432}/${DB_NAME:booking}
+    username: ${DB_USER:booking_svc}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: booking
+      maximum-pool-size: ${DB_POOL:10}
+      connection-timeout: 2000      # 연결을 2초 넘게 기다리지 않는다. 기본 30초는 사용자가 기다려 주는 시간(10초)보다 길다
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:checkup}
+    password: ${RABBIT_PASSWORD:}
+    publisher-confirm-type: simple      # 브로커가 받았다는 확인을 기다릴 수 있게 한다
+  mvc.problemdetails.enabled: true
+
+server.tomcat:
+  threads.max: ${THREADS:50}
+  mbeanregistry.enabled: true
+
+management:
+  server.port: 8081
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true

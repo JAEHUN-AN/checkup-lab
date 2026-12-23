@@ -1,0 +1,155 @@
+# v1·v2 모놀리스. 자원 한도는 PLAN.md 3절의 예산과 같다. 인증이 없으므로 이 PC 에서만 열린다
+name: checkup-lab
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: checkup
+      POSTGRES_USER: checkup
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?.env 에 DB_PASSWORD 를 넣으세요}
+      TZ: Asia/Seoul
+    command: postgres -c shared_buffers=384MB -c max_connections=100
+    ports: ["127.0.0.1:15432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: pg_isready -U checkup -d checkup
+      interval: 3s
+      retries: 20
+    cpus: 1.0
+    mem_limit: 1536m
+    restart: on-failure      # 프로세스가 죽으면 다시 띄운다. DB 를 둘로 둔 것과 견줄 때 공평하게 한다(9단계)
+
+  # DB 를 둘로 띄운 것(9단계). node deploy/v3.mjs db async|sync 가 띄우고, 그때는 위의 db 를 내린다
+  etcd:      # 지금 누가 주인인지 적어 두는 곳. 여기에 이름을 적은 쪽만 쓰기를 받는다
+    profiles: [ha]
+    image: quay.io/coreos/etcd:v3.7.5
+    command: ["/usr/local/bin/etcd", "--name=etcd", "--data-dir=/etcd-data", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd:2379"]
+    networks: [dbnet]
+    volumes: ["etcd:/etcd-data"]
+    healthcheck: { test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"], interval: 3s, retries: 20 }
+    cpus: 0.5
+    mem_limit: 256m
+
+  pg1: &pg
+    profiles: [ha]
+    build: db-ha
+    image: checkup-pg-ha
+    hostname: pg1
+    environment: &pg-env
+      TZ: Asia/Seoul
+      PATRONI_NAME: pg1
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg1-in:5432      # 둘 사이의 복제와 판정은 dbnet 으로만 오간다
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg1-in:8008
+      PATRONI_ETCD3_HOST: etcd:2379
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: ${PG_SUPER_PASSWORD:-}
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: ${PG_REPL_PASSWORD:-}
+    networks: { default: {}, dbnet: { aliases: [pg1-in] } }
+    ports: ["127.0.0.1:18081:8008"]      # Patroni 상태 확인
+    volumes: ["pg1:/var/lib/postgresql/data"]
+    depends_on: { etcd: { condition: service_healthy } }
+    healthcheck: { test: pg_isready -q -h 127.0.0.1, interval: 3s, retries: 60 }
+    cpus: 1.0
+    mem_limit: 1536m
+
+  pg2:
+    <<: *pg
+    hostname: pg2
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg2
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg2-in:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg2-in:8008
+    networks: { default: {}, dbnet: { aliases: [pg2-in] } }
+    ports: ["127.0.0.1:18082:8008"]
+    volumes: ["pg2:/var/lib/postgresql/data"]
+
+  app:
+    build: monolith
+    image: checkup-monolith
+    environment:
+      SPRING_PROFILES_ACTIVE: lab
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_PASSWORD: ${DB_PASSWORD}
+      CHECKUP_PDF_MODE: ${PDF_MODE:-inline}                      # inline = v1, queue = v2. load/run.mjs 가 VERSION 을 보고 정한다
+      CHECKUP_PDF_WORKERS: ${PDF_WORKERS:-2}                     # v2 에서 PDF 를 만드는 스레드 수
+      PDF_MAX_ATTEMPTS: ${PDF_MAX_ATTEMPTS:-3}                   # 이만큼 맡아도 끝나지 않는 작업은 포기한다
+      DB_WAIT_MS: ${DB_WAIT_MS:-30000}                           # DB 연결을 기다리는 시간. v2 는 2초(load/run.mjs 가 정한다), v1 은 처음 잰 기본값 그대로
+      PDF_CRASH_ON: "6000"                                       # 시험용. 이 번호의 검진 PDF 를 만들려고 하면 프로세스가 죽는다. 부하는 1~5000 만 쓴다
+      SERVER_TOMCAT_THREADS_MAX: ${THREADS:-200}                 # 시험에서만 바꾼다. 기본값은 Spring Boot 와 같다
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${DB_POOL:-10}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus,threaddump   # threaddump = 스레드가 무엇을 하는지 본다
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -Duser.timezone=Asia/Seoul
+    ports: ["127.0.0.1:8100:8080", "127.0.0.1:8101:8081"]   # 요청 / 상태·지표
+    depends_on:
+      db: { condition: service_healthy }
+    cpus: 3.0
+    mem_limit: 4g
+    restart: on-failure      # 프로세스가 죽으면 다시 띄운다. 쿠버네티스가 v3 에 해 주는 것과 맞춘다(6단계)
+
+  rabbitmq:      # v3 의 메시지 큐. node deploy/v3.mjs up 이 띄운다
+    profiles: [v3]
+    image: rabbitmq:4.4.2-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: checkup
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-}
+    ports: ["127.0.0.1:15672:15672"]      # 관리 화면과 대기열 길이 조회
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    cpus: 1.0
+    mem_limit: 512m
+
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver      # k6 가 결과를 직접 보낸다
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:9390:9090"]
+    cpus: 0.5
+    mem_limit: 512m
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"         # 이 PC 에서만 열리고 보기 권한만 준다
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/dashboards:ro
+    ports: ["127.0.0.1:3300:3000"]
+    cpus: 0.5
+    mem_limit: 512m
+
+  k6:      # load/run.mjs 가 실행한다. docker compose up 으로는 뜨지 않는다
+    profiles: [load]
+    image: grafana/k6:1.8.3
+    entrypoint: ["sh", "-c"]
+    environment:
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99)
+      K6_NO_USAGE_REPORT: "true"
+    volumes: ["./load:/load:ro"]
+    cpus: 1.0
+    mem_limit: 512m
+
+volumes:
+  db:
+  prometheus:
+  rabbitmq:
+  etcd:
+  pg1:
+  pg2:
+
+networks:
+  dbnet:      # DB 둘과 판정자만 쓰는 망. 앱이 쓰는 망과 따로 끊어 볼 수 있게 나눴다
+    internal: true

@@ -1,0 +1,2 @@
+# 부하 시험용 — 가짜 환자와 검진 결과를 함께 넣는다
+spring.flyway.locations: classpath:db/migration,classpath:db/seed

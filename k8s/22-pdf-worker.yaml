@@ -1,0 +1,65 @@
+# 결과지 서비스의 작업자 쪽: 대기열에서 꺼내 PDF 를 만든다. 접수 쪽과 같은 이미지다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdf-worker
+  namespace: checkup
+  labels: {app.kubernetes.io/name: pdf-worker, app.kubernetes.io/part-of: checkup}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: pdf-worker}
+  strategy:
+    type: RollingUpdate
+    # 작업자는 옛 파드를 먼저 내리고 새 파드를 띄운다. 새 파드(1.5GB)를 먼저 띄울 메모리 여유가 노드에 없고,
+    # 작업자가 잠깐 없어도 작업은 대기열에 쌓여 기다리기 때문이다
+    rollingUpdate: {maxUnavailable: 1, maxSurge: 0}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: pdf-worker, app.kubernetes.io/part-of: checkup}
+    spec:
+      nodeSelector: {role: app}        # 3코어·4GB 로 묶어 둔 노드에서만 돈다
+      tolerations:                     # 그 노드는 앱 파드만 받도록 막아 두었다
+        - {key: dedicated, value: app, effect: NoSchedule}
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: app
+          image: checkup-result:v3
+          imagePullPolicy: Never         # k3d image import 로 넣은 이미지만 쓴다
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: manage, containerPort: 8081}
+          envFrom:
+            - configMapRef: {name: checkup-config}
+          env:
+            - {name: DB_NAME, value: result}
+            - {name: DB_USER, value: result_svc}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: checkup-secrets, key: RESULT_DB_PASSWORD}}
+            - name: RABBIT_PASSWORD
+              valueFrom: {secretKeyRef: {name: checkup-secrets, key: RABBIT_PASSWORD}}
+            # 메모리 1,792MB 미만인 컨테이너에서 자바는 Serial 을 고른다. 그 상태로 작업자는 일한 시간의 37% 를 메모리 정리로 멈췄다(PLAN 11.3).
+            # v1·v2(4GB 컨테이너)가 쓰던 G1 을 직접 지정한다.
+            - {name: JAVA_TOOL_OPTIONS, value: "-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Duser.timezone=Asia/Seoul"}
+            - {name: API_ENABLED, value: "false"}
+            - {name: WORKER_ENABLED, value: "true"}
+            - {name: PDF_WORKERS, value: "2"}
+            - {name: DB_POOL, value: "3"}
+          resources:
+            requests: {cpu: 1, memory: 1536Mi}      # requests = 붐빌 때도 보장받는 몫
+            limits: {cpu: "2500m", memory: 1536Mi}       # limits = 넘지 못하는 상한
+          startupProbe:                  # 처음 뜰 때는 느리다. 최대 2분 기다린다
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:                # 준비된 파드에만 요청을 보낸다
+            httpGet: {path: /actuator/health/readiness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}       # 내려가기 전에 새 요청이 끊길 시간을 준다

@@ -1,0 +1,58 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+<title>건강검진 결과지</title>
+<style>
+@page { size: A4; margin: 18mm 15mm; @bottom-center { content: counter(page) " / " counter(pages); font-family: Nanum; font-size: 9pt; } }
+body { font-family: Nanum; font-size: 9.5pt; color: #222222; }
+h1 { font-size: 20pt; border-bottom: 2px solid #1f5f8b; padding-bottom: 6px; }
+h2 { font-size: 13pt; color: #1f5f8b; margin-top: 18px; page-break-after: avoid; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #c9d3da; padding: 5px 6px; text-align: center; }
+th { background: #eef4f8; }
+td.name { text-align: left; }
+tr { page-break-inside: avoid; }
+.bad { color: #c0392b; font-weight: 700; }
+.chart { display: inline-block; width: 48%; margin: 6px 0; page-break-inside: avoid; }
+.new-page { page-break-before: always; }
+</style>
+</head>
+<body>
+<h1>건강검진 결과지</h1>
+<table>
+  <tr><th>이름</th><td th:text="${sheet.patientName}">이름</td><th>생년월일</th><td th:text="${sheet.birthDate}">생일</td><th>성별</th><td th:text="${sheet.sex}">성별</td></tr>
+  <tr><th>검진 기관</th><td colspan="3" th:text="${sheet.hospital}">기관</td><th>검진일</th><td th:text="${sheet.checkedOn}">검진일</td></tr>
+</table>
+
+<h2>종합 소견</h2>
+<p th:if="${sheet.abnormalItems.isEmpty()}">모든 항목이 정상 범위입니다. 지금의 생활 습관을 유지하시기 바랍니다.</p>
+<div th:unless="${sheet.abnormalItems.isEmpty()}">
+  <p th:text="|검사 ${sheet.allItems.size()}개 항목 중 ${sheet.abnormalItems.size()}개가 정상 범위를 벗어났습니다.|">요약</p>
+  <ul>
+    <li th:each="i : ${sheet.abnormalItems}" th:text="|${i.name}: ${i.latest} ${i.unit} (${i.judgement}). 정상 범위는 ${i.low} ~ ${i.high} 입니다. 다음 검진 때 변화를 확인하고 증상이 있으면 진료를 받으시기 바랍니다.|">소견</li>
+  </ul>
+</div>
+
+<div class="new-page">
+  <th:block th:each="g : ${sheet.groups}">
+    <h2 th:text="${g.name}">분류</h2>
+    <table>
+      <tr><th style="width: 26%">검사 항목</th><th>정상 범위</th><th th:each="y : ${sheet.years}" th:text="|${y}년|">연도</th><th>판정</th></tr>
+      <tr th:each="i : ${g.items}">
+        <td class="name" th:text="${i.name}">항목</td>
+        <td th:text="|${i.low} ~ ${i.high} ${i.unit}|">범위</td>
+        <td th:each="v : ${i.values}" th:text="${v ?: '-'}">값</td>
+        <td th:class="${i.judgement == '정상'} ? 'ok' : 'bad'" th:text="${i.judgement}">판정</td>
+      </tr>
+    </table>
+  </th:block>
+</div>
+
+<div class="new-page">
+  <h2>주요 항목 추이</h2>
+  <div class="chart" th:each="i : ${sheet.chartItems}">
+    <strong th:text="|${i.name} (${i.unit})|">항목</strong>
+    <div th:utext="${i.chartSvg}">그래프</div>
+  </div>
+</div>
+</body>
+</html>

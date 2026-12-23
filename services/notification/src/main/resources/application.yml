@@ -1,0 +1,22 @@
+spring:
+  application.name: notification
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:15432}/${DB_NAME:notify}
+    username: ${DB_USER:notify_svc}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: notify
+      maximum-pool-size: ${DB_POOL:3}
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:checkup}
+    password: ${RABBIT_PASSWORD:}
+    listener.simple.prefetch: 50
+
+server.tomcat.threads.max: 10       # 외부 요청은 받지 않는다. 상태 확인용 서버만 뜬다
+
+management:
+  server.port: 8081
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true

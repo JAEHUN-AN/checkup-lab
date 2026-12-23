@@ -1,0 +1,14 @@
+# v4 의 작업자: 작은 파드 여러 개로 나눈다. v3 의 작업자 배포(k8s/22-pdf-worker.yaml)에 덧씌우는 조각이다.
+# 파드 하나는 PDF 를 한 번에 1건만 만든다. 3개를 띄우면 CPU 보장 몫의 합이 v3 작업자 1개(1코어)와 같다
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - {name: JAVA_TOOL_OPTIONS, value: "-XX:+UseG1GC -XX:MaxRAMPercentage=60 -Duser.timezone=Asia/Seoul"}
+            - {name: PDF_WORKERS, value: "1"}
+            - {name: DB_POOL, value: "2"}
+          resources:
+            requests: {cpu: 333m, memory: 704Mi}
+            limits: {cpu: "1500m", memory: 704Mi}

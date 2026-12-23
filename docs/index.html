@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>검진 예약 MSA 전환기</title>
+<meta name="claude:search" content="건강검진 예약과 결과지 PDF 서비스를 모놀리스로 만들고 부하로 무너뜨린 뒤 마이크로서비스(MSA)로 나누는 학습 프로젝트의 단계별 도식 모음. 단계마다 구조도, 처리 흐름, 측정값, 다음 할 일을 한 쪽씩 본다. 파란 첫 화면에 구조도가 있고 위쪽 단계 목록으로 쪽을 옮긴다. 아키텍처 다이어그램, 부하 시험 기록.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d171e);--ink:light-dark(#14222c,#e8eff3);--soft:light-dark(#566773,#a3b4bf);--line:light-dark(#cbd6dd,#30424e);--blue:light-dark(#1f6a9c,#5fb0e2);--red:light-dark(#d1402c,#ff7a63);--wash:light-dark(#eaf3f9,#14242f);--red2:light-dark(#f2a497,#a04a3c);--gray:light-dark(#a9b6bf,#4c5d69)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Gothic A1","Malgun Gothic",sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800;line-height:1.12}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+h3{font-size:18px}
+p{margin:0;max-width:66ch}
+code{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto;display:grid;gap:24px}
+.blue{background:#164f78;color:#fff}
+.wash{background:var(--wash)}
+nav{background:#0f3c5c;color:#fff;padding-inline:max(5vw,16px)}
+nav ol{max-width:1180px;margin:0 auto;padding:0;list-style:none;display:flex;gap:4px;scrollbar-width:none}
+nav li{flex:none}
+nav a,nav span{display:flex;align-items:center;min-height:48px;padding-inline:14px;font-size:15px;white-space:nowrap;color:inherit;text-decoration:none}
+nav span{opacity:.62}
+nav a[aria-current]{background:#164f78;font-weight:600;box-shadow:inset 0 3px #ffb3a5}
+a:focus-visible{outline:3px solid #ffb3a5;outline-offset:-3px}
+figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:15px;color:var(--soft)}
+.blue figcaption{color:#d5e6f1}
+svg{display:block;width:100%;height:auto;min-width:760px}
+svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.equal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center}
+.equal>b{font-size:36px}
+.pdf{background:var(--red);aspect-ratio:17/10;display:grid;place-content:center;text-align:center;color:light-dark(#fff,#2a0b05);font-weight:600;font-size:clamp(15px,2.4vw,24px)}
+.cells{aspect-ratio:17/10;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.cells i{background:var(--blue)}
+.equal small{display:block;margin-top:8px;font-size:15px;text-align:center}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 48px}
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:600}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--c);opacity:.45}
+.steps small{display:block;font-size:15px;color:var(--soft)}
+.load{display:grid;gap:20px}
+.row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px 16px;align-items:center}
+.row small{display:block;font-size:14px;color:var(--soft);line-height:1.4}
+.bar{position:relative;height:44px;display:flex;background:linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
+.bar i{background:var(--blue)}.bar i+i{background:var(--red)}
+.bar b{align-self:center;padding-left:8px;white-space:nowrap}
+.bar::after{content:"";position:absolute;left:54.545%;top:-10px;bottom:-10px;border-left:3px dashed var(--ink)}
+.plain-bar::after{display:none}
+.stack{display:flex;height:44px}.stack i{background:var(--c)}
+.row>div>small{margin-top:6px}
+.scroll>table{min-width:560px}.scroll>table.narrow{min-width:0}
+.limit{position:relative;height:24px;font-size:14px;font-weight:600}
+.limit span{position:absolute;left:54.545%;transform:translateX(-50%);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.prose th,.prose td{text-align:left}
+ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
+@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:minmax(0,1fr)}.bar::after{top:0}th,td{padding:9px 4px}}
+</style>
+</head>
+<body>
+<nav aria-label="단계"><ol class="scroll" id="stages"></ol></nav>
+
+<main>
+<article id="stage-1">
+  <section class="band blue"><div class="in">
+    <h1>1단계. 무거운 PDF와 급한 예약이 한 프로세스를 나눠 쓴다</h1>
+    <p>검진 예약, 알림, 결과지 PDF를 한 덩어리로 만든 첫 버전(v1)이다. 코드는 나뉘어 있지만 CPU, 요청 스레드, DB 연결은 모두 같이 쓴다. 부하가 몰리면 문제가 생길 자리다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 420" role="img" aria-label="예약 요청과 PDF 요청이 같은 요청 스레드, 같은 CPU, 같은 DB 연결을 거쳐 PostgreSQL로 가는 구조">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="236" y="14" width="500" height="392" fill="#0f3c5c" stroke="currentColor" stroke-width="2"/>
+        <text x="486" y="44" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">프로세스 하나: 3코어, 메모리 4GB</text>
+
+        <g fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="106" width="118" height="68"/><rect x="4" y="272" width="118" height="68"/>
+        </g>
+        <g fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="63" y="136">예약하는</text><text x="63" y="156">사람</text>
+          <text x="63" y="302">결과지</text><text x="63" y="322">받는 사람</text>
+        </g>
+
+        <g fill="#fff" color="#164f78"><rect x="256" y="66" width="86" height="320"/><rect x="630" y="66" width="86" height="320"/></g>
+        <g fill="#164f78" font-size="15" text-anchor="middle">
+          <text x="299" y="206" font-weight="600">요청 스레드</text><text x="299" y="230">200개</text><text x="299" y="254">함께 사용</text>
+          <text x="673" y="206" font-weight="600">DB 연결</text><text x="673" y="230">10개</text><text x="673" y="254">함께 사용</text>
+        </g>
+
+        <rect x="396" y="78" width="180" height="62" fill="#7cc4f0"/>
+        <rect x="396" y="184" width="180" height="46" fill="#7cc4f0"/>
+        <rect x="396" y="262" width="180" height="112" fill="#ff8d78"/>
+        <g fill="#0b2436" font-size="15" text-anchor="middle">
+          <text x="486" y="104" font-weight="600">예약, 빈자리 조회</text><text x="486" y="126">가볍고 급함</text>
+          <text x="486" y="212" font-weight="600">알림 기록</text>
+          <text x="486" y="306" font-weight="600">결과지 PDF</text><text x="486" y="328">무겁고 덜 급함</text><text x="486" y="350">CPU 대부분을 사용</text>
+        </g>
+
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)">
+          <path d="M122 140H252"/><path d="M122 306H252"/>
+          <path d="M342 109H392"/><path d="M342 318H392"/>
+          <path d="M576 109H626"/><path d="M576 207H626"/><path d="M576 318H626"/>
+          <path d="M486 140V180"/><path d="M716 226H812"/>
+        </g>
+        <g fill="currentColor" font-size="14">
+          <text x="179" y="128" text-anchor="middle">건당 0.7ms</text><text x="179" y="294" text-anchor="middle">건당 58ms</text>
+          <text x="496" y="166">같은 트랜잭션</text><text x="775" y="214" text-anchor="middle">읽기, 쓰기</text>
+        </g>
+        <path d="M816 174v104c0 14 136 14 136 0V174" fill="none" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="884" cy="174" rx="68" ry="13" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g fill="currentColor" font-size="15" text-anchor="middle"><text x="884" y="222" font-weight="600">PostgreSQL</text><text x="884" y="246">1코어, 1.5GB</text></g>
+      </svg>
+      </div>
+      <figcaption>흰 기둥 두 개와 3코어가 예약과 PDF의 공유 자원이다. 스레드 200개와 DB 연결 10개는 Spring Boot 기본값이다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>PDF 한 건은 예약 약 80건과 같은 CPU를 쓴다</h2>
+    <div class="equal">
+      <div><div class="pdf">PDF 1건<br>58ms</div><small>결과지 한 부, 5~6쪽</small></div>
+      <b aria-label="같다">=</b>
+      <div><div class="cells" id="cells" role="img" aria-label="예약 80건을 나타내는 작은 칸 80개"></div><small>예약 80건, 건당 0.7ms</small></div>
+    </div>
+    <table>
+      <thead><tr><th>요청 한 건</th><th>앱 CPU</th><th>DB CPU</th><th>3회 측정 범위</th></tr></thead>
+      <tbody>
+        <tr><td>예약</td><td>0.7ms</td><td>0.7ms</td><td>0.71~0.82ms</td></tr>
+        <tr><td>빈자리 조회</td><td>0.55ms</td><td>0.2ms</td><td>0.55~0.56ms</td></tr>
+        <tr><td>결과지 PDF</td><td>58ms</td><td>0.9ms</td><td>58~60ms</td></tr>
+      </tbody>
+    </table>
+    <p>컨테이너가 실제로 쓴 CPU 시간을 처리 건수로 나눈 값이다. 3코어를 모두 쓰면 PDF는 초당 약 50건이 한계이고, 실제로 돌렸을 때도 초당 약 50건이 나왔다.</p>
+    <p><strong>2단계에서 고친 값이다.</strong> 처음에는 PDF 147ms, 예약 0.9ms로 적었는데, 앱이 덜 데워진 상태에서 잰 것이 주된 원인으로 보인다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>요청 하나가 지나가는 길</h2>
+    <div class="two">
+      <div style="--c:var(--blue)">
+        <h3>예약: 짧게 끝나야 한다</h3>
+        <ol class="steps">
+          <li>자리와 환자가 있는지 확인<small>없으면 404</small></li>
+          <li>예약 저장<small>이미 예약한 자리면 409</small></li>
+          <li>알림 기록</li>
+          <li>정원이 남았을 때만 예약 인원을 1 늘림<small>꽉 찼으면 2번과 3번까지 모두 취소하고 409</small></li>
+          <li>확정하고 응답<small>잠금은 4번과 5번 사이에만 걸린다</small></li>
+        </ol>
+      </div>
+      <div style="--c:var(--red)">
+        <h3>결과지: 요청 스레드가 끝까지 붙잡힌다</h3>
+        <ol class="steps">
+          <li>환자와 최근 4년 검진 결과 조회<small>40개 항목, 값 최대 160개</small></li>
+          <li>서식에 값 채우기<small>소견, 결과표</small></li>
+          <li>추이 그래프 16개 그리기</li>
+          <li>PDF로 바꾸고 한글 글꼴 넣기</li>
+          <li>약 138KB 파일로 응답<small>한 건에 메모리 약 39MB를 새로 할당</small></li>
+        </ol>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>연말 폭주에는 약 5코어가 필요한데 3코어뿐이다</h2>
+    <p>측정한 건당 비용으로 계산한 예상치다. 폭주 부하를 실제로 걸어 보는 것은 3단계에서 한다.</p>
+    <div class="key"><span style="--c:var(--blue)">예약과 빈자리 조회</span><span style="--c:var(--red)">결과지 PDF</span></div>
+    <div class="load">
+      <div class="row"><div></div><div class="limit"><span>한도 3코어</span></div></div>
+      <div id="load" class="load"></div>
+    </div>
+    <p>폭주 때도 예약과 조회의 몫은 0.5코어뿐이다. <strong>이 0.5코어를 PDF에게 뺏기지 않게 지키면 예약은 산다</strong>는 것이 이 프로젝트가 증명할 가설이다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>정원 10명에 200명이 동시에 몰려도 10명만 예약된다.</li>
+        <li>취소를 두 번 불러도 자리는 한 번만 돌아온다.</li>
+        <li>측정하며 보낸 요청에 실패가 없었고, 정원을 넘긴 자리도 0개였다.</li>
+        <li>자동 테스트 5개가 모두 통과했다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>폭주 때 CPU, 스레드, DB 연결 중 무엇이 먼저 막히는지.</li>
+        <li>예약 응답이 실제로 얼마나 느려지는지.</li>
+        <li>믿을 만한 응답 시간. 2단계에서 측정 도구를 만들어 다시 쟀다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-2">
+  <section class="band blue"><div class="in">
+    <h1>2단계. 같은 부하도 막 켠 앱은 무너지고 데운 앱은 버틴다</h1>
+    <p>같은 부하를 되풀이해 걸고 지표를 한 화면에서 보는 측정 도구를 만들었다. 만드는 동안 앱이 세 번 무너졌고, 그 덕분에 예열이 결과를 크게 바꾼다는 것을 알았다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 370" role="img" aria-label="시험 진행 도구가 부하 도구 k6를 실행하고, k6가 앱에 요청을 보내며, Prometheus가 앱과 k6의 지표를 모아 Grafana 화면에 보여 주는 구조">
+        <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="4" y="50" width="150" height="90" fill="#fff"/><rect x="250" y="50" width="150" height="90" fill="#fff"/>
+        <rect x="560" y="50" width="190" height="90" fill="#7cc4f0"/>
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="560" y="260" width="190" height="80"/><rect x="826" y="260" width="130" height="80"/></g>
+        <g fill="#164f78" font-size="15" text-anchor="middle">
+          <text x="79" y="90" font-weight="600">시험 진행</text><text x="79" y="114">run.mjs</text>
+          <text x="325" y="90" font-weight="600">부하 도구</text><text x="325" y="114">k6, 1코어</text>
+        </g>
+        <g fill="#0b2436" font-size="15" text-anchor="middle">
+          <text x="655" y="80" font-weight="600">앱 v1, 3코어</text><text x="655" y="103">요청 포트 8080</text><text x="655" y="126">지표 포트 8081</text>
+        </g>
+        <g fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="655" y="295" font-weight="600">지표 모음</text><text x="655" y="319">Prometheus</text>
+          <text x="891" y="295" font-weight="600">지표 화면</text><text x="891" y="319">Grafana</text>
+          <text x="891" y="92" font-weight="600">PostgreSQL</text><text x="891" y="116">1코어</text>
+        </g>
+        <path d="M826 58v78c0 14 130 14 130 0V58" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="891" cy="58" rx="65" ry="12" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#b)">
+          <path d="M154 95H246"/><path d="M400 95H556"/><path d="M750 95H822"/>
+          <path d="M655 260V144"/><path d="M325 140V300H556"/><path d="M826 300H754"/>
+        </g>
+        <g fill="currentColor" font-size="14" text-anchor="middle">
+          <text x="200" y="84">실행</text><text x="478" y="84">정해진 속도로 요청</text><text x="786" y="84">조회</text>
+          <text x="440" y="290">응답 시간, 실패 수</text><text x="790" y="290">조회</text>
+          <text x="668" y="206" text-anchor="start">5초마다 읽기</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>k6는 앱이 느려져도 속도를 늦추지 않는다. 실제 사용자가 서버 사정을 봐주지 않는 것과 같다. 지표 포트를 따로 둔 것은 요청 스레드가 다 차도 지표를 보기 위해서다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>켠 직후의 PDF는 CPU를 2.5배 쓴다</h2>
+    <p>자바는 자주 도는 코드를 실행 중에 최적화한다. 앱을 다시 켜고 PDF를 4건씩 계속 만들게 하면서, 한 건에 드는 CPU를 25초마다 쟀다.</p>
+    <div class="load" id="warm" role="img" aria-label="PDF 한 건당 CPU가 159, 99, 77, 66, 63밀리초로 줄어드는 막대"></div>
+    <h3>초당 예약 100, 조회 300, PDF 12를 걸었을 때</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>60초 결과</th><th>켜자마자 부하를 건 앱</th><th>1분 데운 앱</th></tr></thead>
+      <tbody>
+        <tr><td>처리한 요청</td><td>0건</td><td>24,723건</td></tr>
+        <tr><td>실패</td><td>6,525건 전부</td><td>0건</td></tr>
+        <tr><td>예약 95% 응답</td><td>응답 없음</td><td>12ms</td></tr>
+        <tr><td>부하가 끝난 뒤</td><td>회복하지 못함</td><td>정상</td></tr>
+      </tbody>
+    </table></div>
+    <p>막 켠 앱에서는 요청 스레드 200개가 모두 차고 자바 메모리가 바닥났다(<code>OutOfMemoryError</code>). 무거운 PDF만이 아니라 예약과 조회도 함께 실패했다. 막 켠 앱에서 한 번 본 결과라 3단계에서 다시 확인한다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>시험 한 번의 순서</h2>
+    <div class="two">
+      <ol class="steps" style="--c:var(--blue)">
+        <li>앱을 다시 켠다<small>앞 시험의 영향을 지운다</small></li>
+        <li>PDF 한 건의 CPU가 더 줄지 않을 때까지 데운다<small>4건씩만 보내 밀리지 않게 한다. 약 2분</small></li>
+        <li>남은 요청이 끝나길 기다리고 예약을 비운다</li>
+      </ol>
+      <ol class="steps" style="--c:var(--blue);counter-reset:s 3">
+        <li>60초 동안 부하를 건다<small>응답 시간, CPU, 실패를 기록</small></li>
+        <li>정원 초과와 예약 합계를 검사한다<small>60초 안에 회복하지 못하면 무너진 것으로 기록</small></li>
+        <li>3번부터 5번까지 세 번 되풀이하고 편차를 계산한다</li>
+      </ol>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>세 번 모두 버텼지만 편차는 목표를 넘었다</h2>
+    <p>바쁨 부하(초당 예약 100, 조회 300, PDF 20)를 60초씩 세 번 걸었다. 목표는 가장 큰 값과 작은 값의 차이가 중앙값의 10% 안쪽인 것이다.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>지표</th><th>1회</th><th>2회</th><th>3회</th><th>편차</th><th>목표 10%</th></tr></thead>
+      <tbody>
+        <tr><td>PDF 응답 중앙값</td><td>40ms</td><td>39ms</td><td>39ms</td><td>3%</td><td>통과</td></tr>
+        <tr><td>PDF 95% 응답</td><td>94ms</td><td>85ms</td><td>87ms</td><td>10.2%</td><td>미달</td></tr>
+        <tr><td>앱 CPU</td><td>1.67코어</td><td>1.44코어</td><td>1.45코어</td><td>16%</td><td>미달</td></tr>
+        <tr><td>예약 95% 응답</td><td>30ms</td><td>22ms</td><td>22ms</td><td>41%</td><td>미달</td></tr>
+        <tr><td>조회 95% 응답</td><td>19ms</td><td>13ms</td><td>14ms</td><td>48%</td><td>미달</td></tr>
+      </tbody>
+    </table></div>
+    <p>1회만 조금 느렸다. 흔들린 폭은 10ms 안쪽이라 예약이 0.3초 안에 답하는지 판정하는 데는 쓸 수 있다. 버전끼리 10ms 안팎의 차이를 가리는 데는 쓸 수 없다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>바쁨 부하에 드는 CPU는 계산값 1.4코어, 실측 중앙값 1.45코어로 맞았다.</li>
+        <li>세 번 합쳐 75,609건을 보내는 동안 실패, 정원 초과, 예약 합계 차이가 모두 0건이었다.</li>
+        <li>부하 도구는 0.2코어만 써서 병목이 아니었다.</li>
+        <li>1단계의 CPU 수치가 크게 잡혀 있어 고쳤다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>PDF를 초당 30건으로 올리면 계산으로는 2코어면 되는데 두 번째 회차에서 무너졌다. 이유는 3단계에서 찾는다.</li>
+        <li>무너질 때 CPU, 스레드, 메모리 중 무엇이 먼저 막히는지.</li>
+        <li>첫 회차가 느린 이유. 노트북 전체 CPU 사용률은 37~40%로 세 번이 비슷했다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-3">
+  <section class="band blue"><div class="in">
+    <h1>3단계. 밀린 PDF가 요청 스레드 200개를 다 차지해 예약까지 쓰러진다</h1>
+    <p>연말 폭주(초당 예약 200, 조회 600, PDF 75)를 60초씩 네 번 걸었다. 네 번 모두 같은 순서로 무너졌고, 부하가 끝난 뒤에도 살아나지 못했다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 372" role="img" aria-label="부하를 시작한 뒤 CPU 한도 2~3초, DB 연결 부족 2~4초, 요청 스레드 200개 4~7초, 메모리 정리 과다 5~9초, 빈자리 조회 무응답 4~18초, 지표 무응답 10~31초 순으로 일어났다">
+        <g stroke="currentColor" stroke-opacity=".3">
+          <path d="M290 34V330"/><path d="M395 34V330"/><path d="M500 34V330"/><path d="M605 34V330"/><path d="M710 34V330"/><path d="M815 34V330"/><path d="M920 34V330"/>
+        </g>
+        <g fill="currentColor" font-size="14" text-anchor="middle">
+          <text x="290" y="352">0초</text><text x="395" y="352">5초</text><text x="500" y="352">10초</text><text x="605" y="352">15초</text><text x="710" y="352">20초</text><text x="815" y="352">25초</text><text x="920" y="352">30초</text>
+        </g>
+        <g fill="currentColor" font-size="15">
+          <text x="4" y="62">CPU 3코어를 다 씀</text>
+          <text x="4" y="110">DB 연결 10개가 모자람</text>
+          <text x="4" y="158">요청 스레드 200개가 다 참</text>
+          <text x="4" y="206">메모리 정리로 30% 넘게 멈춤</text>
+          <text x="4" y="254">빈자리 조회가 10초 안에 답 못 함</text>
+          <text x="4" y="302">지표 요청에도 답 못 함</text>
+        </g>
+        <g fill="#7cc4f0">
+          <rect x="332" y="44" width="21" height="26"/><rect x="332" y="92" width="42" height="26"/>
+          <rect x="374" y="140" width="63" height="26"/><rect x="395" y="188" width="84" height="26"/>
+        </g>
+        <g fill="#ff8d78"><rect x="374" y="236" width="294" height="26"/><rect x="500" y="284" width="441" height="26"/></g>
+        <g fill="currentColor" font-size="14" font-weight="600">
+          <text x="361" y="62">2~3초</text><text x="382" y="110">2~4초</text><text x="445" y="158">4~7초</text><text x="487" y="206">5~9초</text>
+          <text x="676" y="254">4~18초</text>
+        </g>
+        <text x="510" y="302" font-size="14" font-weight="600" fill="#0b2436">10~31초</text>
+      </svg>
+      </div>
+      <figcaption>막대는 네 번의 시험에서 그 일이 처음 일어난 시점의 범위다. 파란 막대는 자원이 바닥난 때, 붉은 막대는 사용자가 실패를 겪기 시작한 때다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>PDF만 빼면 같은 예약을 모두 처리한다</h2>
+    <div class="load">
+      <div class="row"><div><strong>PDF 없이, 예약 성공 100%</strong><small>초당 예약 200, 조회 600</small></div><div class="bar plain-bar"><i style="width:100%"></i><i></i></div></div>
+      <div class="row"><div><strong>PDF 초당 75건 포함, 예약 성공 5.6~9.0%</strong><small>네 번 시험</small></div><div class="bar plain-bar"><i style="width:7.9%"></i><i></i></div></div>
+    </div>
+    <p>PDF가 없을 때는 예약이 100% 성공했고 CPU도 0.7코어만 썼다. 예약을 쓰러뜨린 것은 예약 자신의 부하가 아니라 같은 프로세스에 있는 PDF다.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>시험</th><th>횟수</th><th>예약 성공</th><th>PDF 성공</th><th>부하가 끝난 뒤</th></tr></thead>
+      <tbody>
+        <tr><td>폭주, 기본 설정</td><td>4</td><td>5.6~9.0%</td><td>5.6~21.7%</td><td>모두 회복 못 함</td></tr>
+        <tr><td>같은 폭주에서 PDF만 뺌</td><td>1</td><td>100%</td><td>없음</td><td>정상</td></tr>
+        <tr><td>요청 스레드 200개를 20개로</td><td>1</td><td>7.2%</td><td>55.1%</td><td>회복</td></tr>
+        <tr><td>DB 연결 10개를 50개로</td><td>3</td><td>76.1%, 10.9%, 10.7%</td><td>28.6%, 14.1%, 10.6%</td><td>1번 회복, 2번 못 함</td></tr>
+      </tbody>
+    </table></div>
+    <p>성공은 예정한 요청 가운데 제때(예약 10초, PDF 60초) 정상 응답을 받은 비율이다. 무너지는 동안에도 정원을 넘긴 예약은 한 건도 없었다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>16초에는 스레드 200개 중 191개가 PDF를 만들고 있었다</h2>
+    <p>무너지는 동안 요청 스레드가 각각 무엇을 하는지 찍었다. 처음에는 예약과 조회가 DB 연결을 기다리며 줄을 서고, 곧 PDF가 스레드를 거의 다 차지한다.</p>
+    <div class="key">
+      <span style="--c:var(--red)">PDF를 만드는 중</span><span style="--c:var(--blue)">예약·조회가 DB 연결을 기다림</span>
+      <span style="--c:var(--red2)">PDF가 DB 연결을 기다림</span><span style="--c:var(--gray)">그 밖</span>
+    </div>
+    <div class="load">
+      <div class="row"><div><strong>10초 무렵</strong><small>먼저 찍힌 것</small></div><div>
+        <div class="stack" role="img" aria-label="PDF 만드는 중 68, 예약·조회 연결 대기 88, PDF 연결 대기 18, 그 밖 26"><i style="--c:var(--red);width:34%"></i><i style="--c:var(--blue);width:44%"></i><i style="--c:var(--red2);width:9%"></i><i style="--c:var(--gray);width:13%"></i></div>
+        <small>PDF 68 · 예약·조회 대기 88 · PDF 대기 18 · 그 밖 26</small></div></div>
+      <div class="row"><div><strong>10초 무렵</strong><small>나중에 찍힌 것</small></div><div>
+        <div class="stack" role="img" aria-label="PDF 만드는 중 145, 예약·조회 연결 대기 35, PDF 연결 대기 6, 그 밖 14"><i style="--c:var(--red);width:72.5%"></i><i style="--c:var(--blue);width:17.5%"></i><i style="--c:var(--red2);width:3%"></i><i style="--c:var(--gray);width:7%"></i></div>
+        <small>PDF 145 · 예약·조회 대기 35 · PDF 대기 6 · 그 밖 14</small></div></div>
+      <div class="row"><div><strong>16초</strong></div><div>
+        <div class="stack" role="img" aria-label="PDF 만드는 중 191, 그 밖 9"><i style="--c:var(--red);width:95.5%"></i><i style="--c:var(--gray);width:4.5%"></i></div>
+        <small>PDF 191 · 그 밖 9</small></div></div>
+    </div>
+    <p>기본 설정의 네 번째 시험이다. 3초, 6초, 10초에 요청한 스냅샷은 앱이 느려져 모두 10초 무렵에야 도착했다.</p>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div style="--c:var(--red)">
+      <h2>무너지는 과정</h2>
+      <ol class="steps">
+        <li>PDF에 필요한 CPU가 한도를 넘는다<small>약 4.4코어가 필요한데 3코어뿐이라, 끝나는 것보다 들어오는 것이 많다</small></li>
+        <li>DB 연결 10개가 먼저 막힌다<small>CPU를 못 받은 스레드가 연결을 오래 쥐고, 예약과 조회가 그 뒤에 줄을 선다</small></li>
+        <li>쌓인 PDF가 요청 스레드를 다 차지한다<small>예약과 조회는 스레드를 얻지 못해 10초를 넘긴다</small></li>
+        <li>만드는 중인 PDF 약 190개가 메모리를 채운다<small>정리해도 남는 양이 15초에 2.6GB였다. 한도는 2.8GB다</small></li>
+        <li>메모리 부족 오류가 요청을 받는 내부 스레드를 죽인다<small>그래서 부하가 끝나도 새 요청을 받지 못한다</small></li>
+      </ol>
+    </div>
+    <div>
+      <h2>설정만 바꿔서는 고쳐지지 않는다</h2>
+      <ul class="plain">
+        <li><strong>요청 스레드를 20개로 줄이면</strong> 메모리는 버티지만 예약 성공은 7%로 같다. 20개도 PDF가 다 차지하고, 예약은 같은 줄에서 PDF 뒤에 선다.</li>
+        <li><strong>DB 연결을 50개로 늘리면</strong> 연결 대기는 사라진다. 하지만 세 번 중 두 번은 같은 순서로 무너졌다.</li>
+        <li><strong>CPU 계산에 여유가 있어도</strong> 안심할 수 없다. 동시에 만드는 PDF가 4건에서 20건으로 늘자 한 건의 CPU가 약 60ms에서 약 114ms로 커졌다. 한번 밀리면 처리 능력이 더 줄어든다.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>폭주 네 번이 모두 같은 순서로 무너졌다.</li>
+        <li>PDF만 빼면 같은 예약과 조회를 100% 처리한다.</li>
+        <li>로그가 온전히 남은 여섯 번 모두, 메모리 부족 오류가 요청을 받는 내부 스레드를 죽였다.</li>
+        <li>무너지는 동안에도 정원 초과와 예약 합계 차이는 0건이었다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>DB 연결 50개에서 한 번은 버틴 이유. 같은 조건의 나머지 두 번은 무너졌다.</li>
+        <li>동시에 만드는 PDF 수와 건당 비용의 정확한 관계. 20건일 때 약 두 배라는 값은 한 번 잰 것이다.</li>
+        <li>10분 폭주에서의 모습. 60초 시험만 했다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-4">
+  <section class="band blue"><div class="in">
+    <h1>4단계. PDF를 접수만 하고 따로 만들자, 한 프로세스로도 예약은 폭주를 버텼다</h1>
+    <p>프로세스는 그대로 하나다. 바꾼 것은 PDF를 만드는 자리다. 요청 스레드는 접수만 하고 바로 답하며, 전용 작업자 2개가 DB에 쌓인 작업을 하나씩 가져가 만든다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 440" role="img" aria-label="요청 스레드는 예약과 PDF 접수만 처리하고, PDF 작업자 2개가 자기 DB 연결로 PostgreSQL의 대기열에서 작업을 가져가 만드는 구조">
+        <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="236" y="14" width="500" height="412" fill="#0f3c5c" stroke="currentColor" stroke-width="2"/>
+        <text x="486" y="44" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">프로세스 하나: 3코어, 메모리 4GB</text>
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="84" width="118" height="68"/><rect x="4" y="176" width="118" height="68"/></g>
+        <g fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="63" y="114">예약하는</text><text x="63" y="134">사람</text>
+          <text x="63" y="206">결과지</text><text x="63" y="226">받는 사람</text>
+        </g>
+        <g fill="#fff"><rect x="256" y="66" width="86" height="196"/><rect x="630" y="66" width="86" height="196"/><rect x="630" y="304" width="86" height="106"/></g>
+        <g fill="#164f78" font-size="15" text-anchor="middle">
+          <text x="299" y="156" font-weight="600">요청 스레드</text><text x="299" y="180">200개</text>
+          <text x="673" y="146" font-weight="600">DB 연결</text><text x="673" y="170">요청용</text><text x="673" y="194">10개</text>
+          <text x="673" y="340" font-weight="600">DB 연결</text><text x="673" y="364">작업자용</text><text x="673" y="388">3개</text>
+        </g>
+        <rect x="396" y="78" width="180" height="60" fill="#7cc4f0"/><rect x="396" y="180" width="180" height="60" fill="#7cc4f0"/>
+        <rect x="396" y="312" width="180" height="90" fill="#ff8d78"/>
+        <g fill="#0b2436" font-size="15" text-anchor="middle">
+          <text x="486" y="104" font-weight="600">예약, 빈자리 조회</text><text x="486" y="126">가볍고 급함</text>
+          <text x="486" y="206" font-weight="600">PDF 접수, 받기</text><text x="486" y="228">한 줄 적고 바로 답함</text>
+          <text x="486" y="342" font-weight="600">PDF 작업자 2개</text><text x="486" y="364">전용 스레드</text><text x="486" y="386">동시에 2건만 만든다</text>
+        </g>
+        <path d="M250 284H722" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+        <g fill="currentColor" font-size="14">
+          <text x="256" y="326">스레드와 DB 연결은</text><text x="256" y="346">따로 쓴다</text>
+          <text x="256" y="378">CPU와 메모리는</text><text x="256" y="398">함께 쓴다</text>
+        </g>
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#c)">
+          <path d="M122 118H252"/><path d="M122 210H252"/>
+          <path d="M342 108H392"/><path d="M342 210H392"/>
+          <path d="M576 108H626"/><path d="M576 210H626"/>
+          <path d="M716 164H812"/><path d="M576 357H626"/><path d="M716 357H770V300H812"/>
+        </g>
+        <g fill="currentColor" font-size="14" text-anchor="middle">
+          <text x="187" y="106">예약</text><text x="187" y="198">접수, 받기</text>
+          <text x="768" y="150">읽기, 쓰기</text><text x="776" y="382">가져오기, 저장</text>
+        </g>
+        <path d="M816 120v200c0 14 136 14 136 0V120" fill="none" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="884" cy="120" rx="68" ry="13" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="884" y="184" font-weight="600">PostgreSQL</text><text x="884" y="208">1코어, 1.5GB</text>
+          <text x="884" y="258" font-weight="600">PDF 대기열</text><text x="884" y="282">완성한 파일</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>접수하는 쪽과 만드는 쪽은 서로 부르지 않고 DB의 대기열로만 이어진다. 밀린 PDF가 메모리가 아니라 DB에 쌓이므로, 프로세스가 죽어도 접수한 작업은 남는다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>같은 폭주에서 예약 성공이 9%에서 100%가 됐다</h2>
+    <div class="load">
+      <div class="row"><div><strong>v1, 예약 성공 5.6~9.0%</strong><small>네 번 시험</small></div><div class="bar plain-bar"><i style="width:7.9%"></i><i></i></div></div>
+      <div class="row"><div><strong>v2, 예약 성공 100%</strong><small>세 번 시험</small></div><div class="bar plain-bar"><i style="width:100%"></i><i></i></div></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>연말 폭주 60초</th><th>v1 (4번)</th><th>v2 (3번)</th></tr></thead>
+      <tbody>
+        <tr><td>예약 95% 응답</td><td>10초를 넘김</td><td>38~51ms</td></tr>
+        <tr><td>빈자리 조회 성공</td><td>3.8~5.8%</td><td>100%</td></tr>
+        <tr><td>PDF</td><td>60초 안에 5.6~21.7%만 받음</td><td>모두 접수, 60초 안에 72~85% 완료</td></tr>
+        <tr><td>메모리 부족 오류</td><td>네 번 모두</td><td>없음</td></tr>
+        <tr><td>부하가 끝난 뒤</td><td>회복 못 함</td><td>68~78초 뒤 밀린 PDF까지 모두 끝냄</td></tr>
+      </tbody>
+    </table></div>
+    <p>v2는 세 번의 폭주에서 PDF 13,502건을 접수해 하나도 잃지 않고 한 번씩만 만들었다. 부하와 자원은 v1 때와 같다(초당 예약 200, 조회 600, PDF 75, 앱 3코어).</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>PDF는 사라지지 않고 줄을 선다</h2>
+    <p>작업자 2개가 만들 수 있는 양은 초당 약 34건인데 75건씩 들어온다. 남는 만큼 대기열이 길어지고, 부하가 끝난 뒤에 비워진다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 336" role="img" aria-label="PDF 대기열 길이. 60초 동안 약 2,500건까지 늘었다가 부하가 끝난 뒤 약 70초에 걸쳐 0이 된다">
+        <g stroke="currentColor" stroke-opacity=".25"><path d="M70 280H930"/><path d="M70 196.7H930"/><path d="M70 113.3H930"/><path d="M70 30H930"/></g>
+        <g fill="currentColor" font-size="14" text-anchor="end"><text x="62" y="285">0</text><text x="62" y="201">1,000</text><text x="62" y="118">2,000</text><text x="62" y="35">3,000건</text></g>
+        <g fill="currentColor" font-size="14" text-anchor="middle"><text x="70" y="306">0초</text><text x="259" y="306">30초</text><text x="448" y="306">60초</text><text x="637" y="306">90초</text><text x="826" y="306">120초</text></g>
+        <path d="M448 30V280" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/>
+        <polygon points="70,280 70.0,280.0 76.9,279.9 82.6,276.2 88.9,272.3 95.8,268.8 102.1,265.0 108.4,261.5 114.7,258.3 121.0,254.3 127.3,250.8 133.6,247.3 139.9,243.7 146.2,240.1 152.5,236.6 158.8,233.2 165.8,229.8 172.1,226.2 178.4,222.6 184.7,219.0 191.0,215.4 197.3,211.7 203.6,208.2 209.9,204.8 216.2,201.0 222.5,197.2 228.8,193.9 235.1,190.2 242.0,186.8 248.3,183.3 254.6,179.7 260.9,175.7 267.2,172.2 273.5,168.7 279.8,165.2 286.7,161.7 292.4,157.9 298.7,154.4 305.6,150.8 311.9,147.2 318.2,143.7 324.5,140.2 330.8,136.7 337.1,132.8 343.4,128.8 349.7,125.0 356.0,121.5 362.3,118.0 369.2,114.5 375.6,110.8 381.8,106.9 388.1,103.5 394.4,99.8 400.8,96.1 407.1,92.6 413.3,89.0 419.6,85.5 425.9,82.2 432.2,78.6 438.6,75.0 444.8,71.4 451.8,68.0 458.1,68.2 464.4,71.2 470.7,74.2 477.0,77.3 483.3,80.5 489.6,83.7 495.9,86.8 502.2,89.7 508.5,93.0 514.8,96.0 521.1,99.3 528.0,102.7 534.3,105.8 540.6,108.8 546.9,112.0 553.2,115.0 559.5,117.8 565.8,120.8 572.1,123.8 578.4,126.8 584.7,130.2 591.0,133.5 597.3,136.5 603.6,139.7 609.9,142.7 616.8,145.8 623.1,149.0 629.4,152.2 635.7,155.3 642.0,158.4 648.3,161.5 654.6,164.7 660.9,167.8 667.2,171.0 673.5,174.3 679.8,177.2 686.1,180.3 692.4,183.3 698.7,186.4 705.0,189.2 712.0,192.5 718.3,195.5 724.6,198.8 730.9,201.8 737.2,205.0 743.5,208.2 749.8,211.1 756.1,214.2 762.4,217.3 768.7,220.3 775.0,223.2 781.3,226.3 787.6,229.5 793.9,232.7 800.8,236.0 806.5,239.2 813.4,242.3 819.7,245.5 826.0,248.8 832.3,251.8 838.6,255.0 844.9,258.2 851.2,261.2 857.5,264.5 863.8,267.7 870.1,270.7 876.4,273.7 883.3,276.8 889.6,280.0 889.6,280" style="fill:var(--red);opacity:.18"/>
+        <polyline points="70.0,280.0 76.9,279.9 82.6,276.2 88.9,272.3 95.8,268.8 102.1,265.0 108.4,261.5 114.7,258.3 121.0,254.3 127.3,250.8 133.6,247.3 139.9,243.7 146.2,240.1 152.5,236.6 158.8,233.2 165.8,229.8 172.1,226.2 178.4,222.6 184.7,219.0 191.0,215.4 197.3,211.7 203.6,208.2 209.9,204.8 216.2,201.0 222.5,197.2 228.8,193.9 235.1,190.2 242.0,186.8 248.3,183.3 254.6,179.7 260.9,175.7 267.2,172.2 273.5,168.7 279.8,165.2 286.7,161.7 292.4,157.9 298.7,154.4 305.6,150.8 311.9,147.2 318.2,143.7 324.5,140.2 330.8,136.7 337.1,132.8 343.4,128.8 349.7,125.0 356.0,121.5 362.3,118.0 369.2,114.5 375.6,110.8 381.8,106.9 388.1,103.5 394.4,99.8 400.8,96.1 407.1,92.6 413.3,89.0 419.6,85.5 425.9,82.2 432.2,78.6 438.6,75.0 444.8,71.4 451.8,68.0 458.1,68.2 464.4,71.2 470.7,74.2 477.0,77.3 483.3,80.5 489.6,83.7 495.9,86.8 502.2,89.7 508.5,93.0 514.8,96.0 521.1,99.3 528.0,102.7 534.3,105.8 540.6,108.8 546.9,112.0 553.2,115.0 559.5,117.8 565.8,120.8 572.1,123.8 578.4,126.8 584.7,130.2 591.0,133.5 597.3,136.5 603.6,139.7 609.9,142.7 616.8,145.8 623.1,149.0 629.4,152.2 635.7,155.3 642.0,158.4 648.3,161.5 654.6,164.7 660.9,167.8 667.2,171.0 673.5,174.3 679.8,177.2 686.1,180.3 692.4,183.3 698.7,186.4 705.0,189.2 712.0,192.5 718.3,195.5 724.6,198.8 730.9,201.8 737.2,205.0 743.5,208.2 749.8,211.1 756.1,214.2 762.4,217.3 768.7,220.3 775.0,223.2 781.3,226.3 787.6,229.5 793.9,232.7 800.8,236.0 806.5,239.2 813.4,242.3 819.7,245.5 826.0,248.8 832.3,251.8 838.6,255.0 844.9,258.2 851.2,261.2 857.5,264.5 863.8,267.7 870.1,270.7 876.4,273.7 883.3,276.8 889.6,280.0" fill="none" stroke-width="3" style="stroke:var(--red)"/>
+        <g fill="currentColor" font-size="14">
+          <text x="456" y="48">부하 끝</text>
+          <text x="466" y="64" font-weight="600">최대 2,544건</text>
+          <text x="952" y="326" text-anchor="end">부하가 끝나고 70초 뒤 0건</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>세 번 중 두 번째 시험의 대기열 길이다. 60초 폭주에서 PDF가 완성되기까지 중앙값 38~46초가 걸렸다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>평소에는 v2가 더 낫지 않다</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>바쁨 부하 60초 (3번의 중앙값)</th><th>v1</th><th>v2</th></tr></thead>
+      <tbody>
+        <tr><td>예약 95% 응답</td><td>36ms</td><td>28ms</td></tr>
+        <tr><td>PDF를 손에 넣기까지</td><td>한 번에 받는다. 중앙값 42ms</td><td>접수 5ms, 완성까지 중앙값 50ms, 그 뒤 다시 받으러 와야 한다</td></tr>
+        <tr><td>앱 CPU</td><td>1.58코어</td><td>1.70코어</td></tr>
+        <tr><td>실패</td><td>0건</td><td>0건</td></tr>
+      </tbody>
+    </table></div>
+    <p>평소 부하에서는 요청이 한 번에서 세 번으로 늘고 CPU도 조금 더 쓴다. v2의 값은 폭주 때 예약을 지키는 데 있다. 다만 v1은 앱이 덜 데워진 첫 1분에 예약 95% 응답이 360ms까지 늘었고, 같은 조건의 v2는 28ms였다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>작업자 수가 손잡이다</h2>
+      <div class="scroll"><table class="narrow">
+        <thead><tr><th>폭주 60초</th><th>작업자 2개</th><th>작업자 3개</th></tr></thead>
+        <tbody>
+          <tr><td>예약 95% 응답</td><td>38~51ms</td><td>83ms</td></tr>
+          <tr><td>밀린 PDF를 끝낸 때</td><td>68~78초 뒤</td><td>56초 뒤</td></tr>
+          <tr><td>앱 CPU</td><td>2.6~2.8코어</td><td>3.0코어</td></tr>
+        </tbody>
+      </table></div>
+      <p>작업자를 늘리면 PDF는 빨리 끝나고 예약은 느려진다. 작업자 3개는 한 번만 쟀다.</p>
+    </div>
+    <div>
+      <h2>한 프로세스라서 남는 문제</h2>
+      <ul class="plain">
+        <li><strong>PDF는 여전히 밀린다.</strong> CPU가 모자란 것은 구조를 바꿔도 그대로다. PDF 작업자만 따로 늘릴 수 있어야 풀린다.</li>
+        <li><strong>예약이 PDF의 영향을 아직 받는다.</strong> 예약 95% 응답은 PDF가 없을 때 13ms였고 v2 폭주에서는 38~51ms다.</li>
+        <li><strong>함께 죽고 함께 배포된다.</strong> 작업자에서 메모리 부족이 나거나 배포를 하면 예약도 멈춘다. 아직 시험하지 않았다.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>v2는 폭주 세 번에서 예약과 조회를 100% 처리했다. 부하만 보면 서비스를 나누지 않아도 예약을 지킬 수 있다.</li>
+        <li>접수한 PDF는 한 건도 잃지 않았고 두 번 만든 것도 없다.</li>
+        <li>메모리 부족 오류가 없었다. 정리한 뒤 남는 메모리는 최대 0.6GB였다(한도 2.8GB).</li>
+        <li>자동 테스트 10개가 모두 통과했다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>10분 폭주에서의 모습. 계산으로는 대기열이 약 25,000건까지 쌓인다.</li>
+        <li>프로세스를 실제로 죽이거나 DB를 끊었을 때 접수한 PDF가 남는지. 자동 테스트로만 확인했다.</li>
+        <li>사용자가 상태를 여러 번 확인할 때의 부하. 시험에서는 접수 1초 뒤 한 번만 받으러 갔다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-5">
+  <section class="band blue"><div class="in">
+    <h1>5단계. 서비스로 나누니 예약은 장애와 배포에도 끊기지 않았고, PDF는 v2보다 느려졌다</h1>
+    <p>예약 2개, 결과지 접수, PDF 작업자, 알림을 따로 띄워 k3d에 올렸다. 앱 전체는 v1, v2와 같은 3코어, 4GB에 묶었다. 계획서의 통과 기준 여섯 가지를 모두 채웠다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 552" role="img" aria-label="예약 서비스 2개, 알림 서비스, 결과지 접수, PDF 작업자가 3코어 4GB 노드 하나에서 따로 돌고, 서비스 사이는 RabbitMQ 대기열로 이어지며, 데이터는 서비스별 데이터베이스에 나뉘어 있는 구조">
+        <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="75" y="4" width="150" height="42"/><rect x="515" y="4" width="150" height="42"/></g>
+        <g fill="currentColor" font-size="15" text-anchor="middle"><text x="150" y="31">예약하는 사람</text><text x="590" y="31">결과지 받는 사람</text></g>
+        <rect x="55" y="74" width="630" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="370" y="96" text-anchor="middle" font-size="14" fill="currentColor">입구(Traefik): 다른 노드에서 돈다</text>
+        <rect x="30" y="134" width="900" height="166" fill="#0f3c5c" stroke="currentColor" stroke-width="2"/>
+        <text x="370" y="161" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">앱 노드 하나: 3코어, 메모리 4GB</text>
+        <rect x="63" y="184" width="190" height="100" fill="#4f9fd0"/>
+        <g fill="#7cc4f0"><rect x="55" y="176" width="190" height="100"/><rect x="275" y="176" width="190" height="100"/><rect x="495" y="176" width="190" height="100"/></g>
+        <rect x="715" y="176" width="190" height="100" fill="#ff8d78"/>
+        <g fill="#0b2436" font-size="15" text-anchor="middle">
+          <text x="150" y="206" font-weight="600">예약 서비스 2개</text><text x="150" y="230">예약, 빈자리 조회</text><text x="150" y="254">각 1코어, 512MB</text>
+          <text x="370" y="206" font-weight="600">알림 서비스</text><text x="370" y="230">예약 확정을 받아 저장</text><text x="370" y="254">0.5코어, 384MB</text>
+          <text x="590" y="206" font-weight="600">결과지 접수</text><text x="590" y="230">접수, 상태, 파일 받기</text><text x="590" y="254">1코어, 512MB</text>
+          <text x="810" y="206" font-weight="600">PDF 작업자</text><text x="810" y="230">동시에 2건 만든다</text><text x="810" y="254">2.5코어, 1.5GB</text>
+        </g>
+        <g fill="#0f3c5c" stroke="currentColor" stroke-width="2"><rect x="170" y="340" width="180" height="58"/><rect x="610" y="340" width="180" height="58"/></g>
+        <g fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="260" y="364" font-weight="600">예약 확정 메시지</text><text x="260" y="386">RabbitMQ 대기열</text>
+          <text x="700" y="364" font-weight="600">PDF 작업 메시지</text><text x="700" y="386">RabbitMQ 대기열</text>
+        </g>
+        <g fill="#fff"><rect x="55" y="446" width="190" height="70"/><rect x="275" y="446" width="190" height="70"/><rect x="495" y="446" width="410" height="70"/></g>
+        <g fill="#164f78" font-size="15" text-anchor="middle">
+          <text x="150" y="474" font-weight="600">예약 DB</text><text x="150" y="498">예약, 자리, 보낼 메시지</text>
+          <text x="370" y="474" font-weight="600">알림 DB</text><text x="370" y="498">보낸 알림</text>
+          <text x="700" y="474" font-weight="600">결과지 DB</text><text x="700" y="498">검진 결과, PDF 작업, 완성한 파일</text>
+        </g>
+        <text x="480" y="542" text-anchor="middle" font-size="14" fill="currentColor">PostgreSQL 하나(1코어, 1.5GB) 안에 데이터베이스와 계정을 서비스별로 따로 둔다</text>
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#d)">
+          <path d="M150 46V70"/><path d="M590 46V70"/>
+          <path d="M150 108V172"/><path d="M590 108V172"/>
+          <path d="M215 286V336"/><path d="M320 340V280"/>
+          <path d="M650 278V336"/><path d="M750 340V280"/>
+          <path d="M100 286V442"/><path d="M420 278V442"/><path d="M540 278V442"/><path d="M860 278V442"/>
+        </g>
+      </svg>
+      </div>
+      <figcaption>서비스끼리는 서로 부르지 않고 대기열로만 이어진다. 데이터베이스와 계정도 서비스마다 달라서, 예약 계정으로는 결과지 DB에 접속할 수 없다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>폭주 10분 동안 예약은 한 건도 실패하지 않았다</h2>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>통과 기준</th><th>목표</th><th>v3 결과</th></tr></thead>
+      <tbody>
+        <tr><td>예약 95% 응답</td><td>0.3초 이하</td><td>24ms</td></tr>
+        <tr><td>예약 오류율</td><td>0.1% 이하</td><td>0% (예약 120,001건)</td></tr>
+        <tr><td>정원을 넘긴 예약</td><td>0건</td><td>0건</td></tr>
+        <tr><td>접수한 PDF 유실</td><td>0건</td><td>0건 (45,001건 모두 완성)</td></tr>
+        <tr><td>작업자 파드를 지운 동안 예약 실패</td><td>0건</td><td>0건</td></tr>
+        <tr><td>예약 서비스 배포 중 실패한 요청</td><td>0건</td><td>0건 (52,802건 중)</td></tr>
+      </tbody>
+    </table></div>
+    <p>앞의 네 기준은 연말 폭주(초당 예약 200, 조회 600, PDF 75)를 10분 걸어 확인했다. 요청 570,005건이 모두 성공했다. v1은 같은 폭주 60초에 예약의 91~94%가 실패했다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 336" role="img" aria-label="폭주 10분의 PDF 대기열 길이. 10분 동안 31,809건까지 늘었다가 부하가 끝난 뒤 15분 16초에 걸쳐 0이 된다">
+        <g stroke="currentColor" stroke-opacity=".25"><path d="M70 280H930"/><path d="M70 217.5H930"/><path d="M70 155H930"/><path d="M70 92.5H930"/><path d="M70 30H930"/></g>
+        <g fill="currentColor" font-size="14" text-anchor="end"><text x="62" y="285">0</text><text x="62" y="222">1만</text><text x="62" y="160">2만</text><text x="62" y="97">3만</text><text x="62" y="35">4만 건</text></g>
+        <g fill="currentColor" font-size="14" text-anchor="middle"><text x="70" y="306">0분</text><text x="235" y="306">5분</text><text x="401" y="306">10분</text><text x="566" y="306">15분</text><text x="732" y="306">20분</text><text x="897" y="306">25분</text></g>
+        <path d="M400.8 30V280" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/>
+        <polygon points="70,280 70.6,279.9 81.1,273.4 92.2,266.6 103.4,259.8 114.5,253.1 125.6,246.6 136.2,240.2 147.3,233.4 158.4,226.7 169.5,220.1 180.6,213.3 191.7,206.6 202.3,200.3 213.4,193.5 224.6,186.8 235.7,180.3 246.8,173.5 257.9,166.8 268.5,160.7 279.7,154.1 290.7,147.3 301.9,140.7 313.0,134.2 323.6,127.7 334.7,121.1 345.8,114.6 356.9,107.8 368.1,101.1 379.2,94.5 389.7,88.1 400.9,81.3 412.0,85.3 423.0,89.7 434.2,93.9 445.3,98.3 456.4,102.8 466.9,106.9 478.1,111.3 489.1,115.7 500.3,120.0 511.4,124.5 522.5,128.9 533.6,133.3 544.2,137.3 555.2,141.8 566.4,146.2 577.5,150.5 588.5,154.9 599.7,159.4 610.8,163.7 621.3,167.9 632.4,172.3 643.6,176.7 654.6,181.0 665.8,185.4 676.9,189.8 687.9,194.1 698.5,198.2 709.7,202.7 720.7,207.0 731.9,211.4 743.0,215.8 754.0,220.0 764.6,224.2 775.7,228.6 786.8,233.0 797.9,237.3 809.0,241.8 820.1,246.2 831.3,250.5 841.8,254.7 852.9,259.1 864.0,263.4 875.1,267.8 886.2,272.2 897.3,276.5 906.8,280" style="fill:var(--red);opacity:.18"/>
+        <polyline points="70.6,279.9 81.1,273.4 92.2,266.6 103.4,259.8 114.5,253.1 125.6,246.6 136.2,240.2 147.3,233.4 158.4,226.7 169.5,220.1 180.6,213.3 191.7,206.6 202.3,200.3 213.4,193.5 224.6,186.8 235.7,180.3 246.8,173.5 257.9,166.8 268.5,160.7 279.7,154.1 290.7,147.3 301.9,140.7 313.0,134.2 323.6,127.7 334.7,121.1 345.8,114.6 356.9,107.8 368.1,101.1 379.2,94.5 389.7,88.1 400.9,81.3 412.0,85.3 423.0,89.7 434.2,93.9 445.3,98.3 456.4,102.8 466.9,106.9 478.1,111.3 489.1,115.7 500.3,120.0 511.4,124.5 522.5,128.9 533.6,133.3 544.2,137.3 555.2,141.8 566.4,146.2 577.5,150.5 588.5,154.9 599.7,159.4 610.8,163.7 621.3,167.9 632.4,172.3 643.6,176.7 654.6,181.0 665.8,185.4 676.9,189.8 687.9,194.1 698.5,198.2 709.7,202.7 720.7,207.0 731.9,211.4 743.0,215.8 754.0,220.0 764.6,224.2 775.7,228.6 786.8,233.0 797.9,237.3 809.0,241.8 820.1,246.2 831.3,250.5 841.8,254.7 852.9,259.1 864.0,263.4 875.1,267.8 886.2,272.2 897.3,276.5 906.8,280.0" fill="none" stroke-width="3" style="stroke:var(--red)"/>
+        <g fill="currentColor" font-size="14">
+          <text x="409" y="48">부하 끝</text>
+          <text x="414" y="70" font-weight="600">최대 31,809건</text>
+          <text x="952" y="326" text-anchor="end">부하가 끝나고 15분 16초 뒤 0건</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>PDF 대기열 길이다. 작업자는 폭주 중 초당 약 22건, 부하가 끝난 뒤 초당 약 35건을 만들었다. PDF가 완성되기까지 중앙값 9분 29초가 걸렸다. 그동안 사용자 한 명 몫으로 매초 보낸 빈자리 조회는 중앙값 5~6ms를 지켰다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>같은 3코어에서 예약은 v3가, PDF는 v2가 낫다</h2>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>v2</th><th>v3</th></tr></thead>
+      <tbody>
+        <tr><td>예약 성공</td><td>100%</td><td>100%</td></tr>
+        <tr><td>예약 95% 응답</td><td>38~46ms</td><td>22~26ms</td></tr>
+        <tr><td>예약 응답 중앙값</td><td>5~6ms</td><td>8ms</td></tr>
+        <tr><td>접수 후 60초 안에 완성된 PDF</td><td>74~81%</td><td>50~54%</td></tr>
+        <tr><td>폭주 중 PDF 처리 속도</td><td>초당 약 30건</td><td>초당 약 22건</td></tr>
+        <tr><td>밀린 PDF를 다 끝낸 때</td><td>71~77초 뒤</td><td>92~98초 뒤</td></tr>
+        <tr><td>앱 CPU (한도 3코어)</td><td>2.6~2.7코어</td><td>2.9~3.0코어</td></tr>
+        <tr><td>DB CPU</td><td>0.4코어</td><td>0.6~0.7코어</td></tr>
+        <tr><td>노트북 전체 CPU</td><td>61~66%</td><td>79~82%</td></tr>
+      </tbody>
+    </table></div>
+    <p>v2는 이번에 v3와 같은 방식으로 데운 뒤 다시 쟀다. 예약의 느린 쪽 응답은 v3가 40%쯤 짧고, 중앙값은 거치는 단계가 늘어난 v3가 조금 느리다. PDF는 v3가 폭주 중에 약 30% 적게 만든다.</p>
+    <h3>v3는 3코어를 이렇게 나눠 썼다</h3>
+    <div class="stack" role="img" aria-label="3코어 중 예약 서비스 0.81코어, 결과지 접수 0.18코어, 알림 0.09코어, PDF 작업자 1.82코어, 남은 몫 약 0.1코어">
+      <i style="--c:var(--blue);width:27%"></i><i style="--c:var(--gray);width:6%"></i><i style="--c:var(--soft);width:3%"></i><i style="--c:var(--red);width:60.7%"></i><i style="--c:var(--line);width:3.3%"></i>
+    </div>
+    <div class="key">
+      <span style="--c:var(--blue)">예약 서비스 0.81코어</span><span style="--c:var(--gray)">결과지 접수 0.18코어</span><span style="--c:var(--soft)">알림 0.09코어</span><span style="--c:var(--red)">PDF 작업자 1.82코어</span><span style="--c:var(--line)">남은 몫</span>
+    </div>
+    <p>예약, 접수, 알림이 합쳐 약 1.1코어를 쓴다. v1에서 예약과 조회만 돌렸을 때는 0.73코어였다. 메시지를 주고받고 프로세스가 늘어난 만큼 PDF 작업자의 몫이 줄었다.</p>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>작업자 파드를 지워도 예약은 한 건도 실패하지 않았다</h2>
+    <p>폭주 60초 중 15초째에 PDF 작업자 파드를 유예 없이 지웠다. 쿠버네티스가 새 파드를 띄울 때까지 PDF만 멈췄다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 336" role="img" aria-label="작업자 파드를 지운 폭주 시험에서 5초마다 완성한 PDF를 초당 건수로 나타낸 막대. 삭제 전 초당 11~12건, 삭제 뒤 12초 멈춤, 새 파드가 데워지는 30초 동안 초당 7~13건, 부하가 끝난 뒤 초당 22~35건">
+        <g stroke="currentColor" stroke-opacity=".25"><path d="M70 280H930"/><path d="M70 217.5H930"/><path d="M70 155H930"/><path d="M70 92.5H930"/><path d="M70 30H930"/></g>
+        <g fill="currentColor" font-size="14" text-anchor="end"><text x="62" y="285">0</text><text x="62" y="222">10</text><text x="62" y="160">20</text><text x="62" y="97">30</text><text x="62" y="35">40건</text></g>
+        <g fill="currentColor" font-size="14" text-anchor="middle"><text x="70" y="306">0초</text><text x="202" y="306">30초</text><text x="335" y="306">60초</text><text x="467" y="306">90초</text><text x="599" y="306">120초</text><text x="732" y="306">150초</text><text x="864" y="306">180초</text></g>
+        <g style="fill:var(--red)"><rect x="71.0" y="207.5" width="20.1" height="72.5"/><rect x="93.1" y="203.8" width="20.1" height="76.3"/><rect x="115.1" y="210.0" width="20.1" height="70.0"/><rect x="137.2" y="271.3" width="20.1" height="8.8"/><rect x="181.3" y="270.0" width="20.1" height="10.0"/><rect x="203.3" y="237.5" width="20.1" height="42.5"/><rect x="225.4" y="235.0" width="20.1" height="45.0"/><rect x="247.4" y="221.3" width="20.1" height="58.8"/><rect x="269.5" y="215.0" width="20.1" height="65.0"/><rect x="291.5" y="207.5" width="20.1" height="72.5"/><rect x="313.6" y="198.8" width="20.1" height="81.3"/><rect x="335.6" y="141.3" width="20.1" height="138.8"/><rect x="357.7" y="120.0" width="20.1" height="160.0"/><rect x="379.7" y="100.0" width="20.1" height="180.0"/><rect x="401.8" y="90.0" width="20.1" height="190.0"/><rect x="423.8" y="72.5" width="20.1" height="207.5"/><rect x="445.9" y="72.5" width="20.1" height="207.5"/><rect x="467.9" y="67.5" width="20.1" height="212.5"/><rect x="490.0" y="70.0" width="20.1" height="210.0"/><rect x="512.0" y="80.0" width="20.1" height="200.0"/><rect x="534.1" y="75.0" width="20.1" height="205.0"/><rect x="556.1" y="63.8" width="20.1" height="216.3"/><rect x="578.2" y="68.8" width="20.1" height="211.3"/><rect x="600.2" y="65.0" width="20.1" height="215.0"/><rect x="622.3" y="70.0" width="20.1" height="210.0"/><rect x="644.3" y="62.5" width="20.1" height="217.5"/><rect x="666.4" y="70.0" width="20.1" height="210.0"/><rect x="688.4" y="65.0" width="20.1" height="215.0"/><rect x="710.5" y="65.0" width="20.1" height="215.0"/><rect x="732.5" y="63.8" width="20.1" height="216.3"/><rect x="754.6" y="67.5" width="20.1" height="212.5"/><rect x="776.6" y="75.0" width="20.1" height="205.0"/><rect x="798.7" y="71.3" width="20.1" height="208.8"/><rect x="820.7" y="80.0" width="20.1" height="200.0"/><rect x="842.8" y="73.8" width="20.1" height="206.3"/><rect x="864.8" y="126.3" width="20.1" height="153.8"/></g>
+        <g stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"><path d="M136 30V280"/><path d="M335 30V280"/></g>
+        <g fill="currentColor" font-size="14">
+          <text x="142" y="24">파드 삭제</text>
+          <text x="341" y="24">부하 끝</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>5초마다 완성한 PDF를 초당 건수로 나타냈다. 새 파드가 뜰 때까지 12초 동안 멈췄고, 데워지는 30초 동안은 초당 7~13건에 그쳤다. 부하가 끝난 뒤에는 초당 22~35건을 만들었다.</figcaption>
+    </figure>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>폭주 60초</th><th>그대로 둘 때 (3번)</th><th>작업자 파드를 지울 때 (1번)</th></tr></thead>
+      <tbody>
+        <tr><td>예약 성공</td><td>100%</td><td>100%</td></tr>
+        <tr><td>예약 95% 응답</td><td>24~29ms</td><td>61ms</td></tr>
+        <tr><td>접수한 PDF</td><td>모두 완성</td><td>4,501건 모두 완성, 두 번 만든 것 없음</td></tr>
+        <tr><td>밀린 PDF를 다 끝낸 때</td><td>95~102초 뒤</td><td>124초 뒤</td></tr>
+      </tbody>
+    </table></div>
+    <p>두 번 만들어진 작업이 없었다. 지워진 파드가 처리하던 작업을 마치고 내려간 것으로 보인다. 작업 도중에 프로세스가 죽는 경우는 6단계에서 시험했다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>예약 서비스를 다시 배포한 37초 동안 실패는 0건이었다</h2>
+    <p>바쁨 부하(초당 예약 100, 조회 300, PDF 20)를 120초 걸고 15초째에 예약 서비스를 다시 배포했다. 새 파드가 준비된 뒤에 옛 파드를 내리는 방식으로 2개를 차례로 바꿨다.</p>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>바쁨 부하</th><th>배포 없이 (3번)</th><th>배포하는 동안 (1번)</th></tr></thead>
+      <tbody>
+        <tr><td>실패한 요청</td><td>0건</td><td>0건 (52,802건 중)</td></tr>
+        <tr><td>예약 95% 응답</td><td>12~15ms</td><td>54ms</td></tr>
+        <tr><td>PDF 완성까지 (중앙값)</td><td>0.1초</td><td>5.4초</td></tr>
+        <tr><td>PDF 대기열이 가장 길 때</td><td>4~6건</td><td>249건</td></tr>
+      </tbody>
+    </table></div>
+    <p>실패는 없었지만 다른 서비스가 느려졌다. 새 예약 파드가 뜨고 데워지는 동안 같은 노드의 CPU를 써서 PDF가 밀렸다. 서비스를 나눠도 노드를 함께 쓰면 배포의 영향이 옆 서비스로 번진다.</p>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>컨테이너를 작게 나누자 자바가 다른 설정을 골랐다</h2>
+    <p>처음 잰 v3는 PDF가 훨씬 느렸다. 작업자가 일한 시간의 37%를 메모리 정리로 멈춰 있었다. 자바는 메모리가 1,792MB보다 작은 컨테이너에서 메모리 정리 방식을 Serial로 고른다. v1과 v2는 4GB 컨테이너라 G1이었고, 1.5GB로 나눈 작업자는 Serial이 됐다.</p>
+    <div class="load" role="img" aria-label="작업자가 메모리 정리로 멈춘 시간. 기본값 Serial은 37%, G1을 지정하면 15%">
+      <div class="row"><div><strong>기본값(Serial), 37%</strong><small>일한 시간 중 멈춘 비율</small></div><div class="bar plain-bar"><i></i><i style="width:37%"></i></div></div>
+      <div class="row"><div><strong>G1 지정, 15%</strong><small>일한 시간 중 멈춘 비율</small></div><div class="bar plain-bar"><i></i><i style="width:15%"></i></div></div>
+    </div>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>기본값(Serial)</th><th>G1 지정</th></tr></thead>
+      <tbody>
+        <tr><td>PDF 작업자가 쓴 CPU</td><td>1.3~1.4코어</td><td>1.8~1.9코어</td></tr>
+        <tr><td>접수 후 60초 안에 완성된 PDF</td><td>40~44%</td><td>50~54%</td></tr>
+        <tr><td>밀린 PDF를 다 끝낸 때</td><td>119~121초 뒤</td><td>92~98초 뒤</td></tr>
+      </tbody>
+    </table></div>
+    <p>G1으로 바꾼 뒤의 15%는 v2가 폭주 중 멈춘 비율(13~14%)과 같은 수준이다. 한도만 정하고 나머지를 기본값에 맡기면 서비스마다 다른 설정으로 돈다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>나눠서 얻은 것</h2>
+      <ul class="plain">
+        <li><strong>예약의 느린 쪽 응답이 짧아졌다.</strong> 폭주에서 95% 응답이 38~46ms에서 22~26ms가 됐다.</li>
+        <li><strong>한 서비스의 사고가 예약 실패로 번지지 않았다.</strong> 작업자 파드를 지워도, 예약 서비스를 다시 배포해도 실패한 요청이 없었다.</li>
+        <li><strong>서비스마다 개수와 한도를 따로 정한다.</strong> PDF 작업자만 늘리는 시험은 7단계에서 한다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>나눠서 치른 값</h2>
+      <ul class="plain">
+        <li><strong>PDF가 약 30% 느려졌다.</strong> 폭주 중 초당 약 30건에서 22건이 됐다.</li>
+        <li><strong>같은 일에 자원을 더 쓴다.</strong> 노트북 전체 CPU가 61~66%에서 79~82%로, DB CPU가 0.4코어에서 0.6~0.7코어로 늘었다.</li>
+        <li><strong>구성 요소가 늘었다.</strong> 자바 프로세스가 1개에서 5개가 됐고 RabbitMQ와 쿠버네티스가 더해졌다. 부하가 없을 때도 앱 노드 2.4GB, 관리 노드 0.9GB를 쓴다.</li>
+        <li><strong>새로운 종류의 고장이 생겼다.</strong> 메시지를 넘기는 스레드가 뜨자마자 끝나 PDF가 한 건도 만들어지지 않았고, 새 파드를 먼저 띄울 자리가 없어 배포가 5분 멈췄다. 둘 다 고쳤다.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>폭주 10분에 요청 570,005건이 모두 성공했고, 접수한 PDF 45,001건이 한 번씩 만들어졌다.</li>
+        <li>예약한 만큼 알림이 남았다. 폭주 10분의 예약 120,001건 모두 알림이 전달됐다.</li>
+        <li>v2를 같은 방식으로 다시 재도 v2와 v3의 차이는 그대로였다.</li>
+        <li>자동 테스트 12개가 모두 통과했다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>작업 도중에 프로세스가 죽을 때. 파드를 지웠을 때는 처리하던 작업을 마치고 내려간 것으로 보인다.</li>
+        <li>DB나 RabbitMQ가 멈출 때 접수와 예약이 어떻게 되는지.</li>
+        <li>PDF 작업자만 늘리면 PDF가 얼마나 빨라지는지. 지금은 노드 하나의 3코어를 나눠 쓴다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-6">
+  <section class="band blue"><div class="in">
+    <h1>6단계. PDF 쪽 사고는 예약에 닿지 않았고, DB가 끊기면 모두 멈췄다</h1>
+    <p>바쁨 부하(초당 예약 100, 조회 300, PDF 접수 20)를 90초 걸고 15초쯤에 프로세스, 메시지 큐, DB를 하나씩 죽였다. 어떻게 될지는 재기 전에 먼저 적어 두었다. 모든 시험에서 저장된 예약과 접수한 PDF를 잃은 것은 없었다.</p>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 654" role="img" aria-label="사고 다섯 가지에서 초마다 예약, PDF 접수, PDF 완성, 알림이 처리됐는지 나타낸 띠. 모놀리스를 죽이면 예약과 접수가 4초, 완성이 7초 멈춘다. v3에서 PDF 작업자를 죽이면 완성만 7초, 결과지 접수를 죽이면 접수와 완성만 11초, RabbitMQ를 죽이면 완성과 알림만 36초 멈춘다. DB를 죽이면 모두 22초 멈춘다">
+<text x="176" y="40" font-size="15" font-weight="600" fill="currentColor">v2 모놀리스: 프로세스를 죽임</text><text x="166" y="70" font-size="14" text-anchor="end" fill="currentColor">예약</text><rect x="176.0" y="56" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="56" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="56" width="34.0" height="18" style="fill:#ff8d78"/><rect x="337.3" y="56" width="602.7" height="18" style="fill:#7cc4f0"/><text x="166" y="92" font-size="14" text-anchor="end" fill="currentColor">PDF 접수</text><rect x="176.0" y="78" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="78" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="78" width="25.5" height="18" style="fill:#ff8d78"/><rect x="328.8" y="78" width="8.5" height="18" style="fill:#c9d6de"/><rect x="337.3" y="78" width="602.7" height="18" style="fill:#7cc4f0"/><text x="166" y="114" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="176.0" y="100" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="100" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="100" width="59.4" height="18" style="fill:#ff8d78"/><rect x="362.8" y="100" width="84.9" height="18" style="fill:#c9d6de"/><rect x="447.6" y="100" width="8.5" height="18" style="fill:#7cc4f0"/><rect x="456.1" y="100" width="25.5" height="18" style="fill:#c9d6de"/><rect x="481.6" y="100" width="25.5" height="18" style="fill:#7cc4f0"/><rect x="507.1" y="100" width="8.5" height="18" style="fill:#c9d6de"/><rect x="515.6" y="100" width="424.4" height="18" style="fill:#7cc4f0"/><path d="M304.5 50V122" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="176" y="158" font-size="15" font-weight="600" fill="currentColor">v3: PDF 작업자를 죽임</text><text x="166" y="188" font-size="14" text-anchor="end" fill="currentColor">예약</text><rect x="176.0" y="174" width="764.0" height="18" style="fill:#7cc4f0"/><text x="166" y="210" font-size="14" text-anchor="end" fill="currentColor">PDF 접수</text><rect x="176.0" y="196" width="764.0" height="18" style="fill:#7cc4f0"/><text x="166" y="232" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="176.0" y="218" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="218" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="218" width="59.4" height="18" style="fill:#ff8d78"/><rect x="362.8" y="218" width="135.8" height="18" style="fill:#c9d6de"/><rect x="498.6" y="218" width="17.0" height="18" style="fill:#7cc4f0"/><rect x="515.6" y="218" width="8.5" height="18" style="fill:#c9d6de"/><rect x="524.0" y="218" width="416.0" height="18" style="fill:#7cc4f0"/><path d="M301.8 168V240" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="176" y="276" font-size="15" font-weight="600" fill="currentColor">v3: 결과지 접수를 죽임</text><text x="166" y="306" font-size="14" text-anchor="end" fill="currentColor">예약</text><rect x="176.0" y="292" width="764.0" height="18" style="fill:#7cc4f0"/><text x="166" y="328" font-size="14" text-anchor="end" fill="currentColor">PDF 접수</text><rect x="176.0" y="314" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="314" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="314" width="93.4" height="18" style="fill:#ff8d78"/><rect x="396.7" y="314" width="543.3" height="18" style="fill:#7cc4f0"/><text x="166" y="350" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="176.0" y="336" width="84.9" height="18" style="fill:#7cc4f0"/><rect x="260.9" y="336" width="8.5" height="18" style="fill:#c9d6de"/><rect x="269.4" y="336" width="34.0" height="18" style="fill:#7cc4f0"/><rect x="303.3" y="336" width="93.4" height="18" style="fill:#ff8d78"/><rect x="396.7" y="336" width="8.5" height="18" style="fill:#c9d6de"/><rect x="405.2" y="336" width="534.8" height="18" style="fill:#7cc4f0"/><path d="M301.7 286V358" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="176" y="394" font-size="15" font-weight="600" fill="currentColor">v3: RabbitMQ를 30초 죽임</text><text x="166" y="424" font-size="14" text-anchor="end" fill="currentColor">예약</text><rect x="176.0" y="410" width="764.0" height="18" style="fill:#7cc4f0"/><text x="166" y="446" font-size="14" text-anchor="end" fill="currentColor">PDF 접수</text><rect x="176.0" y="432" width="764.0" height="18" style="fill:#7cc4f0"/><text x="166" y="468" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="176.0" y="454" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="454" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="454" width="305.6" height="18" style="fill:#ff8d78"/><rect x="608.9" y="454" width="8.5" height="18" style="fill:#c9d6de"/><rect x="617.4" y="454" width="93.4" height="18" style="fill:#7cc4f0"/><rect x="710.8" y="454" width="17.0" height="18" style="fill:#c9d6de"/><rect x="727.8" y="454" width="212.2" height="18" style="fill:#7cc4f0"/><text x="166" y="490" font-size="14" text-anchor="end" fill="currentColor">알림</text><rect x="176.0" y="476" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="476" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="476" width="305.6" height="18" style="fill:#ff8d78"/><rect x="608.9" y="476" width="331.1" height="18" style="fill:#7cc4f0"/><path d="M302.5 404V498" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M550.7 404V498" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="176" y="534" font-size="15" font-weight="600" fill="currentColor">v3: DB를 20초 죽임</text><text x="166" y="564" font-size="14" text-anchor="end" fill="currentColor">예약</text><rect x="176.0" y="550" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="550" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="550" width="186.8" height="18" style="fill:#ff8d78"/><rect x="490.1" y="550" width="449.9" height="18" style="fill:#7cc4f0"/><text x="166" y="586" font-size="14" text-anchor="end" fill="currentColor">PDF 접수</text><rect x="176.0" y="572" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="572" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="572" width="186.8" height="18" style="fill:#ff8d78"/><rect x="490.1" y="572" width="449.9" height="18" style="fill:#7cc4f0"/><text x="166" y="608" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="176.0" y="594" width="118.8" height="18" style="fill:#7cc4f0"/><rect x="294.8" y="594" width="8.5" height="18" style="fill:#c9d6de"/><rect x="303.3" y="594" width="186.8" height="18" style="fill:#ff8d78"/><rect x="490.1" y="594" width="67.9" height="18" style="fill:#c9d6de"/><rect x="558.0" y="594" width="8.5" height="18" style="fill:#7cc4f0"/><rect x="566.5" y="594" width="8.5" height="18" style="fill:#c9d6de"/><rect x="575.0" y="594" width="8.5" height="18" style="fill:#7cc4f0"/><rect x="583.5" y="594" width="8.5" height="18" style="fill:#c9d6de"/><rect x="592.0" y="594" width="348.0" height="18" style="fill:#7cc4f0"/><path d="M302.8 544V616" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><path d="M465.6 544V616" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="176.0" y="644" font-size="14" text-anchor="middle" fill="currentColor">0초</text><text x="303.3" y="644" font-size="14" text-anchor="middle" fill="currentColor">15초</text><text x="430.7" y="644" font-size="14" text-anchor="middle" fill="currentColor">30초</text><text x="558.0" y="644" font-size="14" text-anchor="middle" fill="currentColor">45초</text><text x="685.3" y="644" font-size="14" text-anchor="middle" fill="currentColor">60초</text><text x="812.7" y="644" font-size="14" text-anchor="middle" fill="currentColor">75초</text><text x="940.0" y="644" font-size="14" text-anchor="middle" fill="currentColor">90초</text>
+</svg>
+      </div>
+      <div class="key"><span style="--c:#7cc4f0">계획한 양의 80% 이상 처리</span><span style="--c:#c9d6de">일부만 처리</span><span style="--c:#ff8d78">거의 처리하지 못함(10% 미만)</span></div>
+      <figcaption>1초마다 DB에 남은 건수로 그렸다. 세로 점선은 죽인 때와 다시 켠 때다. 모놀리스(v2)는 프로세스가 하나라 죽으면 예약까지 4초 끊긴다. v3는 죽은 서비스가 맡은 일만 멈춘다. DB는 모두가 함께 쓰므로 전부 멈춘다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>예상과 실제</h2>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>사고</th><th>예상한 실패</th><th>실제 실패</th><th>끊긴 시간</th></tr></thead>
+      <tbody>
+        <tr><td>v3 PDF 작업자를 죽임</td><td>0건</td><td>0건</td><td>PDF 완성 7초</td></tr>
+        <tr><td>v3 예약 2개 중 1개를 죽임</td><td>200~600건</td><td>80건</td><td>없음</td></tr>
+        <tr><td>v3 결과지 접수(1개뿐)를 죽임</td><td>접수만 10~15초</td><td>접수 230건</td><td>접수 11초</td></tr>
+        <tr><td>v3 RabbitMQ를 30초 죽임</td><td>0건</td><td>0건</td><td>PDF와 알림 36초</td></tr>
+        <tr><td>v3 DB를 20초 죽임</td><td>모두 실패</td><td>모두 실패</td><td>전부 22초</td></tr>
+        <tr><td>v3 접수, 작업자 재배포</td><td>0건</td><td>0건</td><td>PDF 완성 7초</td></tr>
+        <tr><td>v2 프로세스를 죽임</td><td>4,000건 이상</td><td>1,580건</td><td>예약 4초</td></tr>
+        <tr><td>v2 재배포</td><td>8~15초 모두 실패</td><td>1,630건</td><td>예약 4초</td></tr>
+      </tbody>
+    </table></div>
+    <p>RabbitMQ가 죽은 동안에도 예약과 접수는 하나도 실패하지 않았다. 보낼 메시지를 DB에 먼저 적어 두기 때문이다. 다시 이어진 뒤 밀린 알림 3,658건을 16초, PDF 731건을 56초 만에 따라잡았다. 만들다 끊긴 PDF 2건은 다시 만들었다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>실패로 안내한 예약 735건이 뒤늦게 저장됐다</h2>
+    <p>DB를 20초 끊은 시험에서 예상하지 못한 일이 나왔다. 사용자는 10초를 기다리다 포기했는데, DB가 돌아오자 서버 안에 줄 서 있던 그 요청이 처리됐다. 앱이 DB 연결을 기다려 주는 시간이 기본 30초라서다. v2에서도 688건이 같은 일을 겪었다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 250" role="img" aria-label="고치기 전에는 사용자가 10초 뒤 포기한 요청이 서버에 남아 있다가 DB가 돌아온 22초 무렵 저장된다. 고친 뒤에는 바로 잠시 뒤 다시라고 답하고 서버에 남는 것이 없다">
+        <rect x="176" y="34" width="640" height="190" style="fill:var(--red);opacity:.1"/>
+        <g fill="currentColor" font-size="14"><text x="184" y="54">DB가 끊긴 20초</text><text x="824" y="54">DB가 돌아옴</text></g>
+        <g fill="currentColor" font-size="15" text-anchor="end"><text x="164" y="92" font-weight="600">고치기 전</text><text x="164" y="116">사용자</text><text x="164" y="146">서버</text><text x="164" y="188" font-weight="600">고친 뒤</text><text x="164" y="212">사용자</text></g>
+        <g><rect x="208" y="102" width="320" height="18" style="fill:var(--gray)"/><rect x="208" y="132" width="632" height="18" style="fill:var(--gray)"/><rect x="840" y="132" width="12" height="18" style="fill:var(--red)"/><rect x="208" y="198" width="10" height="18" style="fill:var(--blue)"/></g>
+        <g fill="currentColor" font-size="14"><text x="536" y="116">10초 뒤 실패로 알고 포기</text><text x="216" y="146">DB 연결을 기다리며 줄을 선다</text><text x="860" y="146" font-weight="600">뒤늦게 저장</text><text x="226" y="212">바로 “잠시 뒤 다시 시도해 주세요”. 서버에 남는 요청이 없다</text></g>
+      </svg>
+      </div>
+      <figcaption>연결을 2초 넘게 기다리지 않게 하고, 연결이 하나도 없으면 문을 닫아 바로 답하게 했다. 1초마다 요청 하나만 들여보내 DB가 돌아왔는지 본다.</figcaption>
+    </figure>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>DB를 20초 끊은 시험</th><th>고치기 전</th><th>고친 뒤</th></tr></thead>
+      <tbody>
+        <tr><td>뒤늦게 저장된 예약</td><td>735건</td><td>0건</td></tr>
+        <tr><td>실패를 알기까지</td><td>10초</td><td>바로 (길어야 2초)</td></tr>
+        <tr><td>보내지도 못한 요청</td><td>7,242건</td><td>0건</td></tr>
+        <tr><td>예약이 끊긴 시간</td><td>22초</td><td>22초</td></tr>
+      </tbody>
+    </table></div>
+    <p>실패를 없앤 것은 아니다. 끊긴 동안 온 요청 9,533건이 모두 실패했고 끊긴 시간도 같다. 달라진 것은 바로, 정직하게 실패한다는 것이다. 실패로 안 예약이 나중에 살아나지 않고, DB가 돌아온 뒤 밀린 요청이 한꺼번에 몰리지도 않는다. 모놀리스에도 같은 것을 넣어 688건이 0건이 됐다.</p>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>서비스를 나누지 않아도 2개를 띄우면 예약은 거의 끊기지 않는다</h2>
+    <p>v3의 예약이 끊기지 않은 것이 나눠서인지, 2개를 띄워서인지 가리려고 모놀리스 2개를 같은 3코어, 4GB 노드에 올려 같은 시험을 했다.</p>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th></th><th>모놀리스 1개 (v2)</th><th>모놀리스 2개</th><th>서비스 분리 (v3)</th></tr></thead>
+      <tbody>
+        <tr><td>프로세스 하나를 죽임</td><td>약 1,600건 실패, 4초 끊김</td><td>28~48건 실패</td><td>예약 쪽 21~80건, PDF 쪽 0건</td></tr>
+        <tr><td>다시 배포</td><td>1,630건 실패, 4초 끊김</td><td>0건</td><td>0건</td></tr>
+        <tr><td>폭주 때 예약 95% 응답</td><td>38~46ms</td><td>41~46ms</td><td>22~29ms</td></tr>
+        <tr><td>폭주 중 PDF 처리</td><td>초당 약 30건</td><td>초당 약 25건</td><td>초당 19~22건</td></tr>
+        <tr><td>폭주 10분 동안 실패</td><td>재지 않음</td><td>0건</td><td>0건</td></tr>
+      </tbody>
+    </table></div>
+    <p>모놀리스도 2개를 띄우면 하나를 죽였을 때 28~48건, 0.7초 안쪽만 실패했고 다시 배포할 때는 실패가 없었다. 옆 프로세스가 계속 만들어서 PDF 완성도 멈추지 않았다. 끊기지 않는 힘은 나누기가 아니라 여러 개 띄우기와 쿠버네티스에서 나온다. v3에 남는 차이는 폭주 때 예약의 느린 쪽이 짧다는 것과, PDF 쪽에서 난 사고가 예약에 한 건도 닿지 않는다는 것이다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>나쁜 작업 하나가 계속 죽이면, 나눈 쪽만 예약을 지켰다</h2>
+    <p>더 무서운 사고는 결과지 한 건이 만들 때마다 프로세스를 죽이는 것이다. 다시 떠도 같은 작업을 집어 또 죽는다. 그런 작업을 한 건 넣어 보았다. 시도 횟수 제한이 없던 것을 이때 찾아서, 3번 맡겨도 끝나지 않으면 포기하게 고쳤다.</p>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th></th><th>실패한 요청</th><th>예약이 끊긴 시간</th><th>PDF가 멈춘 시간</th></tr></thead>
+      <tbody>
+        <tr><td>모놀리스 1개, 제한 없음</td><td>거의 전부</td><td>돌아오지 못함</td><td>돌아오지 못함</td></tr>
+        <tr><td>모놀리스 1개, 3번 제한</td><td>5,753건</td><td>14초</td><td>17초</td></tr>
+        <tr><td>모놀리스 2개, 3번 제한</td><td>250건</td><td>없음</td><td>없음</td></tr>
+        <tr><td>서비스 분리(v3), 3번 제한</td><td>0건</td><td>없음</td><td>54초</td></tr>
+      </tbody>
+    </table></div>
+    <p>모놀리스 2개는 1분마다 하나씩 세 번 죽으면서 그때마다 예약과 조회가 80건쯤 함께 끊겼다. v3는 PDF 작업자만 죽었다. 2개를 띄우는 것으로는 풀리지 않고 나눠야 풀리는 것이 이것이다. 대신 작업자가 하나뿐인 v3는 그동안 PDF가 통째로 멈췄다.</p>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div>
+      <h2>알게 된 것</h2>
+      <ul class="plain">
+        <li><strong>끊기지 않으려면 2개가 필요하다.</strong> 나누기만 하고 1개만 띄운 결과지 접수는 죽었을 때 11초 끊겼다. 모놀리스의 4초보다 길다.</li>
+        <li><strong>2개를 띄우려면 코드도 준비돼야 한다.</strong> 모놀리스는 다시 뜰 때 만들던 작업을 모두 되돌렸다. 하나일 때는 맞지만 둘일 때는 옆 프로세스의 작업을 빼앗는다. 고치고 시험했다.</li>
+        <li><strong>저장하고 답하기 전에 죽는 예약이 드물게 있다.</strong> 두 번의 시험에서 1건씩 나왔다. 사용자는 실패로 안다. 없앨 수 없으므로 다시 예약하면 이미 예약한 자리라고 알려 준다.</li>
+        <li><strong>DB는 여전히 하나다.</strong> 서비스마다 데이터베이스를 나눴지만 PostgreSQL은 하나라, 끊기면 전부 멈춘다.</li>
+        <li><strong>배포가 성공했다고 새 코드가 도는 것은 아니었다.</strong> 이미지 넣기가 조용히 실패해 옛 코드를 한 번 쟀다. 이제 노드에 들어간 이미지를 대조한다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>DB가 죽지 않고 멈춰만 있을 때(응답 없는 연결).</li>
+        <li>노드 자체가 사라질 때. 앱 노드가 하나라 시험하지 못했다.</li>
+        <li>실패의 흩어짐. 프로세스를 죽인 시험과 DB를 끊은 시험은 두 번 넘게 쟀지만 나머지는 한 번씩 쟀다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-7">
+  <section class="band blue"><div class="in">
+    <h1>7단계. 자동 확장은 처음 3분 동안 짐이었고, 그 뒤에야 값을 했다</h1>
+    <p>PDF 작업자를 작은 파드로 나누고, 밀린 작업 수를 보고 1~3개로 바꾸게 했다. 연말 폭주 60초를 큰 작업자 1개(v3), 작은 작업자 3개 고정, 1~3개 자동에 똑같이 걸었다. 앱 전체는 여전히 3코어, 4GB다.</p>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 436" role="img" aria-label="폭주 60초에서 밀린 PDF 수. 큰 작업자 1개는 3,200건까지 늘었다가 157초에 비워지고, 작은 작업자 3개는 3,421건, 159초로 비슷하다. 1~3개 자동은 4,095건까지 늘고 214초에 비워진다. 아래는 자동이 띄운 작업자 수로 11초에 3개를 띄우라고 하고 35초에 준비되며 236초에 1개로 돌아온다">
+<path d="M76 270.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="275.0" font-size="14" text-anchor="end" fill="currentColor">0</text><path d="M76 210.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="215.0" font-size="14" text-anchor="end" fill="currentColor">1,000</text><path d="M76 150.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="155.0" font-size="14" text-anchor="end" fill="currentColor">2,000</text><path d="M76 90.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="95.0" font-size="14" text-anchor="end" fill="currentColor">3,000</text><path d="M76 30.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="35.0" font-size="14" text-anchor="end" fill="currentColor">4,000건</text><polyline points="80.3,269.9 90.6,259.3 97.7,252.2 104.8,245.8 112.3,239.4 119.4,233.0 126.5,226.5 133.6,219.9 140.8,213.3 147.9,207.2 155.0,200.8 162.5,193.7 169.6,187.4 176.7,181.0 183.8,174.8 190.9,168.2 198.1,161.9 205.5,155.5 212.6,149.2 219.8,142.9 226.9,136.7 234.0,130.3 241.1,123.7 248.2,117.3 255.3,110.9 262.8,104.7 269.9,97.9 277.0,91.6 284.2,85.3 291.3,79.0 298.4,80.0 305.9,83.6 313.0,87.5 320.1,91.7 327.2,95.5 334.3,99.1 341.8,103.3 348.9,107.5 356.0,111.8 363.2,115.9 370.3,119.9 377.4,124.0 384.5,128.0 392.0,132.5 399.1,136.6 406.2,140.8 413.3,144.7 420.4,148.3 427.6,151.9 434.7,156.0 441.8,160.2 448.9,164.3 456.4,168.4 463.5,172.6 470.6,176.6 477.7,181.1 484.9,185.3 492.0,189.4 499.4,193.4 506.6,197.5 513.7,201.7 520.8,206.0 527.9,210.0 535.0,214.1 542.5,218.5 549.6,222.4 556.7,226.3 563.8,229.9 571.0,233.7 578.1,238.0 585.2,242.0 592.7,246.1 599.8,250.1 606.9,254.2 614.0,258.3 621.1,262.4 628.3,266.3 635.4,270.0 642.5,270.0" fill="none" stroke-width="3" style="stroke:#7cc4f0"/><polyline points="80.6,270.0 90.9,260.6 98.1,253.5 105.2,246.3 112.3,239.4 119.4,232.1 126.5,225.4 134.0,218.2 141.1,211.2 148.2,204.4 155.4,197.5 162.5,190.6 169.6,183.7 177.1,176.5 184.2,169.7 191.3,163.0 198.4,156.5 205.9,149.6 213.0,142.9 220.1,136.0 227.2,128.9 234.3,121.8 241.5,114.9 248.6,108.2 256.1,101.4 263.2,94.5 270.3,87.5 277.4,81.0 284.5,74.2 292.0,67.6 299.1,67.0 306.2,70.9 313.3,74.8 320.8,78.8 327.9,83.3 335.0,87.4 342.2,91.4 349.3,95.8 356.4,100.2 363.5,104.5 371.0,108.6 378.1,112.7 385.2,117.1 392.3,121.5 399.5,125.6 406.6,130.0 413.7,134.0 421.2,138.3 428.3,142.7 435.4,146.8 442.5,151.3 449.6,155.6 456.7,159.1 464.2,163.0 471.3,167.0 478.4,171.3 485.6,175.6 492.7,179.6 500.2,183.5 507.3,187.7 514.4,192.1 521.5,196.7 528.6,200.8 535.7,205.0 542.9,209.2 550.0,213.5 557.4,217.5 564.6,221.6 571.7,226.0 578.8,230.4 585.9,234.8 593.0,239.1 600.1,243.5 607.6,248.2 614.7,252.7 621.8,257.3 629.0,261.9 636.1,266.3 643.2,270.0" fill="none" stroke-width="3" style="stroke:#c9d6de" stroke-dasharray="7 5"/><polyline points="80.3,269.8 90.6,258.4 98.1,250.7 105.2,243.1 112.3,235.5 119.4,227.8 126.5,219.3 133.6,210.8 141.1,202.2 148.2,193.8 155.4,185.1 162.5,176.7 169.9,167.8 177.1,159.5 184.2,151.0 191.3,142.4 198.8,134.0 209.4,120.8 216.6,112.6 223.7,104.0 230.8,95.6 238.3,87.2 245.4,79.3 252.5,70.6 259.6,62.3 266.7,54.2 274.2,45.8 284.9,33.8 292.0,26.4 299.1,25.0 306.2,26.4 313.3,27.8 320.5,29.6 327.9,31.6 335.0,33.5 342.2,35.5 349.3,37.4 356.4,39.6 363.5,41.8 370.6,43.7 378.1,45.9 385.2,48.1 392.3,50.0 399.5,52.4 406.6,54.4 414.0,56.6 421.2,59.0 428.3,62.0 435.4,64.8 442.5,67.6 449.6,70.6 457.1,73.9 464.2,76.8 471.3,79.7 478.4,82.7 485.6,85.9 492.7,89.1 499.8,92.6 507.3,96.2 514.4,99.5 521.5,103.3 528.6,107.0 535.7,110.6 543.2,114.5 550.3,118.0 557.4,121.6 564.6,125.5 571.7,129.2 578.8,132.8 585.9,136.3 593.4,139.8 600.5,143.2 607.6,146.8 614.7,150.8 621.8,154.1 629.0,157.7 636.4,161.5 643.6,165.1 650.7,169.0 657.8,172.9 664.9,176.3 672.4,180.5 679.5,184.3 686.6,188.0 693.7,191.6 700.8,195.4 708.0,198.7 715.1,202.3 722.2,206.2 729.7,210.1 736.8,214.0 743.9,218.2 751.0,222.1 758.1,226.3 765.6,230.3 772.7,234.0 779.8,237.9 787.0,242.0 794.1,245.9 801.2,249.8 808.3,253.7 815.8,257.9 822.9,262.0 830.0,266.1 837.1,270.0 844.2,270.0 851.4,270.0 858.5,270.0 866.0,270.0 873.1,270.0 880.2,270.0 887.3,270.0 894.4,270.0 901.5,270.0 908.6,270.0 915.8,270.0 922.9,270.0" fill="none" stroke-width="3" style="stroke:#ff8d78"/><path d="M76 400.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="405.0" font-size="14" text-anchor="end" fill="currentColor">0</text><path d="M76 373.3H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="378.3" font-size="14" text-anchor="end" fill="currentColor">1</text><path d="M76 346.7H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="351.7" font-size="14" text-anchor="end" fill="currentColor">2</text><path d="M76 320.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="325.0" font-size="14" text-anchor="end" fill="currentColor">3개</text><path d="M80.3 373.3H194.8V346.7H202.0V320.0H919.3V373.3H923.2V400H80.3Z" style="fill:#ff8d78;opacity:.25"/><path d="M80.3 373.3H115.9V320.0H919.3V373.3H923.2" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:#ff8d78"/><path d="M80.3 373.3H194.8V346.7H202.0V320.0H919.3V373.3H923.2" fill="none" stroke-width="3" style="stroke:#ff8d78"/><path d="M289.5 30V400" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><text x="297.5" y="176" font-size="14" fill="currentColor">부하 끝</text><text x="76.0" y="424" font-size="14" text-anchor="middle" fill="currentColor">0초</text><text x="182.8" y="424" font-size="14" text-anchor="middle" fill="currentColor">30초</text><text x="289.5" y="424" font-size="14" text-anchor="middle" fill="currentColor">60초</text><text x="396.3" y="424" font-size="14" text-anchor="middle" fill="currentColor">90초</text><text x="503.0" y="424" font-size="14" text-anchor="middle" fill="currentColor">120초</text><text x="609.8" y="424" font-size="14" text-anchor="middle" fill="currentColor">150초</text><text x="716.5" y="424" font-size="14" text-anchor="middle" fill="currentColor">180초</text><text x="823.3" y="424" font-size="14" text-anchor="middle" fill="currentColor">210초</text><text x="930.0" y="424" font-size="14" text-anchor="middle" fill="currentColor">240초</text>
+</svg>
+      </div>
+      <div class="key"><span style="--c:#7cc4f0">큰 작업자 1개 (v3)</span><span style="--c:#c9d6de">작은 작업자 3개 고정</span><span style="--c:#ff8d78">1~3개 자동</span></div>
+      <figcaption>위는 밀린 PDF 수, 아래는 자동 확장이 띄운 작업자 수다(점선은 띄우라고 한 수, 채운 선은 준비된 수). 자동은 가장 바쁠 때 새 파드를 띄우느라 가장 많이 밀렸고, 다 끝내는 데 1분쯤 더 걸렸다. 구성마다 세 번 잰 것 가운데 중간 것을 그렸다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>3코어가 꽉 찬 노드에서는 작업자를 늘려도 빨라지지 않는다</h2>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>큰 작업자 1개</th><th>작은 작업자 3개</th><th>1~3개 자동</th></tr></thead>
+      <tbody>
+        <tr><td>폭주 중 PDF 처리</td><td>초당 19~22건</td><td>14~20건</td><td>5~6건</td></tr>
+        <tr><td>밀린 PDF를 다 끝낸 때</td><td>95~102초 뒤</td><td>97~112초 뒤</td><td>149~161초 뒤</td></tr>
+        <tr><td>예약 95% 응답</td><td>24~29ms</td><td>47~97ms</td><td>64~74ms</td></tr>
+        <tr><td>실패한 요청, 잃은 PDF</td><td>0건</td><td>0건</td><td>0건</td></tr>
+      </tbody>
+    </table></div>
+    <p>파드를 늘리는 것은 일꾼을 늘리는 것이지 CPU를 늘리는 것이 아니다. 나눠 쓸 CPU가 없으면 일꾼끼리 다툴 뿐이고, 옆에 있는 예약까지 느려진다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>60초짜리 폭주는 새 작업자가 제 몫을 하기 전에 끝난다</h2>
+    <ol class="steps" style="--c:var(--blue)">
+      <li><strong>12초. 늘리기로 정한다</strong><small>밀린 작업이 20건을 넘은 것을 보고 1개에서 3개로 바꾼다.</small></li>
+      <li><strong>15~45초. 처리 속도가 초당 15건에서 4건으로 떨어진다</strong><small>새 파드 2개가 뜨면서 이미 모자란 CPU를 가져간다. 준비되는 데 22초가 걸린다.</small></li>
+      <li><strong>35초. 새 파드가 준비된다</strong><small>막 뜬 자바는 PDF 한 건에 CPU를 몇 배로 쓴다. 이 무렵 새 파드 6개 중 1개는 메모리 한도(704MB)를 넘어 죽었다.</small></li>
+      <li><strong>60초. 폭주가 끝난다</strong><small>처리 속도는 아직 초당 7건이다.</small></li>
+      <li><strong>약 2분. 제 속도(초당 30건)가 난다</strong><small>그 뒤로 밀린 것을 비우고, 비운 지 25초쯤 지나 다시 1개로 줄어든다.</small></li>
+    </ol>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>노드에 여유가 있어도 2분 안에는 손해였다</h2>
+    <p>노드가 꽉 차서 진 것이라면 여유가 있을 때는 이길 것으로 보았다. 그래서 1코어 넘게 남는 바쁨 부하(초당 예약 100, 조회 300, PDF 20)를 120초 걸었다. 작은 작업자 하나는 초당 약 15건밖에 만들지 못한다. 예상은 틀렸다.</p>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>바쁨 부하 120초 (각 2번)</th><th>1개 고정</th><th>3개 고정</th><th>1~3개 자동</th></tr></thead>
+      <tbody>
+        <tr><td>밀린 PDF가 가장 많을 때</td><td>569~721건</td><td>26~263건</td><td>852~964건</td></tr>
+        <tr><td>PDF 완성까지 (중앙값)</td><td>18~28초</td><td>0.1~10초</td><td>35~39초</td></tr>
+        <tr><td>예약 95% 응답</td><td>9~14ms</td><td>30~52ms</td><td>58~59ms</td></tr>
+        <tr><td>앱 CPU (한도 3코어)</td><td>1.8코어</td><td>2.5~3.0코어</td><td>2.9코어</td></tr>
+      </tbody>
+    </table></div>
+    <p>자동은 하나로 고정한 것보다도 더 밀렸다. 막 뜬 자바 둘이 데워지느라 남은 1코어를 다 썼고, 원래 있던 작업자까지 느려졌다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>부하가 3분 넘게 이어지자 자동 확장이 앞섰다</h2>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 436" role="img" aria-label="바쁨 부하 10분에서 밀린 PDF 수. 1개 고정은 끝까지 늘어 3,078건이 되고, 자동은 2분쯤 1,000건 안팎까지 늘었다가 줄기 시작해 약 3분에 1개 고정보다 적어진다. 30초 뒤 줄이는 자동은 9분쯤 다 비우고 1개로 줄인 뒤 곧바로 다시 밀린다. 5분 뒤 줄이는 자동은 6분에 다 비우고 끝까지 밀리지 않는다">
+<path d="M76 270.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="275.0" font-size="14" text-anchor="end" fill="currentColor">0</text><path d="M76 210.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="215.0" font-size="14" text-anchor="end" fill="currentColor">800</text><path d="M76 150.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="155.0" font-size="14" text-anchor="end" fill="currentColor">1,600</text><path d="M76 90.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="95.0" font-size="14" text-anchor="end" fill="currentColor">2,400</text><path d="M76 30.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="35.0" font-size="14" text-anchor="end" fill="currentColor">3,200건</text><polyline points="77.5,269.7 87.2,265.4 96.0,261.9 104.8,258.3 113.7,255.3 122.5,252.1 131.3,249.2 140.1,245.3 148.9,242.1 157.8,239.1 166.5,236.2 175.4,233.2 184.3,230.3 193.0,227.6 201.9,224.3 210.7,220.3 219.5,215.8 228.4,212.3 237.3,209.3 246.0,206.3 254.9,202.9 263.7,199.6 272.5,196.4 281.4,192.8 290.2,189.4 299.0,186.1 307.9,182.9 316.7,180.1 325.5,176.8 334.4,174.0 343.1,170.8 352.0,167.6 360.9,164.0 369.8,160.7 378.5,157.6 387.4,154.6 396.3,151.6 405.1,148.7 413.9,145.7 422.7,142.7 431.6,138.8 440.5,135.4 449.2,132.4 458.1,129.7 466.9,126.5 475.7,123.5 484.6,120.8 493.4,118.0 502.2,113.9 511.1,110.9 519.9,107.9 528.7,104.8 537.6,101.7 546.5,99.0 555.2,96.5 564.1,94.1 573.0,90.4 581.7,87.4 590.6,84.5 599.5,81.8 608.2,79.1 617.1,76.6 626.0,74.0 634.8,71.5 643.6,67.9 652.5,64.8 661.3,62.3 670.1,59.5 678.9,57.0 687.8,54.4 696.6,51.6 705.4,49.0 714.3,45.4 723.2,42.5 731.9,39.8 740.8,47.2 749.6,58.7 758.4,70.3 767.3,82.0 776.1,93.6 784.9,104.7 793.7,116.1 802.6,127.4 811.3,139.0 820.2,150.4 829.1,161.8 837.8,173.3 846.7,184.9 855.4,196.3 864.3,207.7 873.2,219.2 881.9,229.7 890.8,241.2 899.6,252.8 908.4,264.4" fill="none" stroke-width="3" style="stroke:var(--gray)"/><polyline points="77.3,269.7 86.1,266.3 94.8,261.4 103.7,251.8 112.6,242.8 121.3,234.2 130.2,227.2 139.1,220.1 147.9,214.9 156.8,210.1 165.7,205.6 174.4,201.0 183.3,197.1 192.2,194.3 201.0,192.9 209.8,191.3 218.7,191.3 227.5,191.6 236.3,192.1 245.2,192.8 254.0,193.3 262.8,194.2 271.7,194.6 280.5,194.9 289.3,195.4 298.1,197.2 306.9,197.9 315.8,198.9 324.5,200.6 333.4,202.4 342.3,204.2 351.1,204.9 360.0,204.8 368.8,202.9 377.6,201.2 386.4,200.6 395.3,202.3 404.1,204.5 413.0,205.6 421.9,206.6 430.6,208.9 439.5,210.8 448.4,213.4 457.2,215.4 466.0,217.6 474.9,219.6 483.7,221.7 492.5,223.2 501.4,225.3 510.2,227.9 519.1,230.2 527.9,233.0 536.7,234.7 545.6,236.8 554.3,239.2 563.2,240.8 572.1,242.6 580.8,244.7 589.7,247.1 598.6,249.8 607.5,252.3 616.2,254.6 625.1,257.3 633.9,258.5 642.8,261.0 651.6,263.3 660.4,265.6 669.3,268.0 678.2,269.9 687.0,269.9 695.8,269.8 704.7,269.9 713.5,266.1 722.3,260.0 731.2,251.1 740.0,250.7 748.8,258.1 757.7,266.9 766.4,270.0 775.3,270.0 784.1,270.0" fill="none" stroke-width="3" style="stroke:var(--red)"/><polyline points="77.4,269.8 87.2,266.2 96.0,259.1 104.8,249.5 113.7,240.2 122.5,232.1 131.4,226.3 140.2,220.4 149.0,216.2 157.9,212.3 166.8,208.9 175.5,206.3 184.4,204.9 193.3,203.9 202.0,204.9 210.9,206.8 219.8,208.4 228.5,210.0 237.4,212.0 246.1,212.7 255.0,213.8 263.9,214.7 272.7,216.7 281.5,218.6 290.4,220.5 299.2,223.0 308.0,225.2 316.9,227.0 325.6,229.7 334.5,230.6 343.4,233.3 352.2,236.0 361.1,236.5 369.9,238.6 378.7,241.3 387.5,244.3 396.4,246.5 405.2,248.3 414.0,250.5 422.9,253.3 431.7,256.5 440.5,259.6 449.4,262.8 458.2,265.6 467.0,268.4 475.8,269.8 484.7,269.9 493.5,269.9 502.3,269.9 511.2,269.8 520.1,269.9 528.8,269.9 537.7,269.8 546.6,269.9 555.4,269.9 564.2,269.8 573.1,269.9 581.8,269.9 590.7,269.9 599.6,269.9 608.4,269.9 617.3,269.8 626.1,269.9 634.9,269.9 643.8,269.9 652.7,269.9 661.5,269.9 670.3,269.9 679.2,269.9 688.0,269.2 696.8,268.5 705.7,267.8 714.5,269.9 723.3,269.9 732.2,269.9 740.9,270.0 749.8,270.0 758.7,270.0 767.4,270.0 776.2,270.0 785.0,270.0 793.8,270.0 802.7,270.0 811.4,270.0 820.3,270.0 829.1,270.0 837.9,270.0 846.8,270.0 855.5,270.0 864.4,270.0 873.2,270.0 882.0,270.0 890.8,270.0 899.7,270.0 908.4,270.0 917.3,270.0 926.1,270.0" fill="none" stroke-width="3" style="stroke:var(--blue)"/><path d="M76 400.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="405.0" font-size="14" text-anchor="end" fill="currentColor">0</text><path d="M76 373.3H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="378.3" font-size="14" text-anchor="end" fill="currentColor">1</text><path d="M76 346.7H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="351.7" font-size="14" text-anchor="end" fill="currentColor">2</text><path d="M76 320.0H930" stroke="currentColor" stroke-opacity=".25"/><text x="68" y="325.0" font-size="14" text-anchor="end" fill="currentColor">3개</text><path d="M77.3 373.3H113.7V320.0H684.7V346.7H701.4V373.3H734.5V320.0H783.0V373.3H785.1V400H77.3Z" style="fill:var(--red);opacity:.25"/><path d="M77.3 373.3H92.6V320.0H684.7V346.7H701.4V373.3H717.9V320.0H783.0V373.3H785.1" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--red)"/><path d="M77.3 373.3H113.7V320.0H684.7V346.7H701.4V373.3H734.5V320.0H783.0V373.3H785.1" fill="none" stroke-width="3" style="stroke:var(--red)"/><path d="M732.9 30V400" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><text x="740.9" y="176" font-size="14" fill="currentColor">부하 끝</text><text x="76.0" y="424" font-size="14" text-anchor="middle" fill="currentColor">0분</text><text x="207.4" y="424" font-size="14" text-anchor="middle" fill="currentColor">2분</text><text x="338.8" y="424" font-size="14" text-anchor="middle" fill="currentColor">4분</text><text x="470.2" y="424" font-size="14" text-anchor="middle" fill="currentColor">6분</text><text x="601.5" y="424" font-size="14" text-anchor="middle" fill="currentColor">8분</text><text x="732.9" y="424" font-size="14" text-anchor="middle" fill="currentColor">10분</text><text x="864.3" y="424" font-size="14" text-anchor="middle" fill="currentColor">12분</text>
+</svg>
+      </div>
+      <div class="key"><span style="--c:var(--gray)">1개 고정</span><span style="--c:var(--red)">자동, 30초 뒤 줄임</span><span style="--c:var(--blue)">자동, 5분 뒤 줄임</span></div>
+      <figcaption>위는 밀린 PDF 수, 아래는 30초 뒤 줄이는 자동이 띄운 작업자 수다. 자동은 약 3분부터 1개 고정보다 덜 밀린다. 30초 만에 줄인 쪽은 9분쯤 다 비우고 1개로 줄이자마자 다시 밀렸고, 5분을 기다린 쪽은 끝까지 밀리지 않았다.</figcaption>
+    </figure>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>바쁨 부하 10분 (각 1번)</th><th>1개 고정</th><th>자동, 30초 뒤 줄임</th><th>자동, 5분 뒤 줄임</th></tr></thead>
+      <tbody>
+        <tr><td>밀린 PDF가 가장 많을 때</td><td>3,078건</td><td>1,052건</td><td>885건</td></tr>
+        <tr><td>PDF 완성까지 (중앙값)</td><td>109초</td><td>34초</td><td>10초</td></tr>
+        <tr><td>부하가 끝난 뒤 다 비운 때</td><td>163초 뒤</td><td>26초 뒤</td><td>5초 뒤</td></tr>
+        <tr><td>예약 95% 응답</td><td>9ms</td><td>51ms</td><td>47ms</td></tr>
+        <tr><td>다 비운 뒤 다시 밀림</td><td>계속 밀림</td><td>있음</td><td>없음</td></tr>
+      </tbody>
+    </table></div>
+    <p>하나로 고정한 쪽은 끝날 때까지 밀렸고, 자동은 3분 뒤부터 앞섰다. 대신 예약 95% 응답이 9ms에서 50ms 안팎으로 길어졌다. 다 비우고 30초 만에 작업자를 줄인 것은 너무 빨랐다. 줄였다 늘릴 때마다 처음의 손해를 다시 치른다. 줄이기 전에 5분을 기다리게 하자 다시 밀리지 않았고, 완성까지 걸리는 시간도 34초에서 10초로 줄었다.</p>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div>
+      <h2>자동 확장이 맞는 때</h2>
+      <ul class="plain">
+        <li><strong>늘릴 자리가 있다.</strong> 노드에 CPU와 메모리가 남거나, 노드 자체를 더 붙일 수 있다.</li>
+        <li><strong>바쁜 때가 몇 분 넘게 이어진다.</strong> 늘려서 이득이 나기까지 약 3분이 걸렸다.</li>
+        <li><strong>조금 늦어도 되는 일이다.</strong> 대기열이 있어서 늘어나는 동안 일이 쌓여 기다릴 수 있다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>맞지 않는 때</h2>
+      <ul class="plain">
+        <li><strong>노드가 이미 꽉 찼다.</strong> 새 파드가 뜨는 비용만 더해져 더 느려졌다.</li>
+        <li><strong>짧고 갑작스러운 폭주다.</strong> 다 늘리기 전에 끝난다. 미리 늘려 두는 편이 낫다.</li>
+        <li><strong>바로 답해야 하는 일이다.</strong> 예약 같은 일은 늘어나기를 기다릴 수 없다.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>확인한 것</h2>
+      <ul class="plain">
+        <li>밀린 작업 수를 보고 1개에서 3개로, 다 비우면 다시 1개로 스스로 바뀐다. 폭주 세 번 모두 같은 때에 움직였다.</li>
+        <li>파드가 늘고 줄고 하나가 죽는 동안에도 접수한 PDF를 잃지 않았다.</li>
+        <li>작은 파드 셋은 큰 파드 하나보다 빠르지 않았다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>노드를 더 붙일 때 얼마나 빨라지는지. 노트북 한 대라 CPU를 더할 수 없어 재지 못했다.</li>
+        <li>늘리는 기준(파드 하나에 20건)을 다르게 잡으면 어떻게 되는지. 줄이는 기준은 30초와 5분만 견줬다.</li>
+        <li>미리 데워 둔 파드나 빨리 뜨는 방식(네이티브 이미지)을 쓰면 떨어지는 구간이 얼마나 줄어드는지.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-8">
+  <section class="band blue"><div class="in">
+    <h1>8단계. 나누기 전에 할 일이 둘 있고, 나누는 이유는 속도가 아니라 사고를 가두는 데 있다</h1>
+    <p>같은 예약과 결과지 서비스를 다섯 가지 모양으로 만들고, 같은 부하와 같은 사고를 똑같은 자원(3코어, 4GB)에서 겪게 했다. 아래에서 위로 한 칸씩 올라갈 때마다 얻는 것과 치르는 것이 다르다.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 960 470" role="img" aria-label="네 칸짜리 계단. 첫째 칸 떼어 내기는 폭주 때 예약 성공을 9%에서 100%로 올린다. 둘째 칸 2개 띄우기는 프로세스가 죽을 때 실패를 약 1,600건에서 28~48건으로 줄인다. 셋째 칸 나누기는 나쁜 작업이 일으킨 실패를 250건에서 0건으로 만든다. 넷째 칸 자동 확장은 평소에 띄워 두는 작업자를 줄인다">
+        <g fill="#0f3c5c" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="352" width="952" height="98"/><rect x="164" y="244" width="792" height="98"/><rect x="324" y="136" width="632" height="98"/><rect x="484" y="28" width="472" height="98"/>
+        </g>
+        <g fill="currentColor" font-size="17" font-weight="600">
+          <text x="20" y="380">1. 무거운 일을 떼어 낸다 (v2)</text><text x="180" y="272">2. 2개를 띄운다</text><text x="340" y="164">3. 서비스를 나눈다 (v3)</text><text x="500" y="56">4. 자동으로 늘린다 (v4)</text>
+        </g>
+        <g font-size="15">
+          <g fill="#7cc4f0"><text x="20" y="406">얻은 것: 폭주 때 예약 성공 5.6~9% → 100%</text><text x="180" y="298">얻은 것: 하나가 죽을 때 실패 약 1,600건 → 28~48건, 배포 때 1,630건 → 0건</text><text x="340" y="190">얻은 것: 나쁜 작업이 일으킨 실패 250건 → 0건, 폭주 때 예약이 더 빠르다</text><text x="500" y="82">얻은 것: 3분 넘는 부하에서 덜 밀린다(3,078건 → 약 1,000건)</text></g>
+          <g fill="#ffb3a5"><text x="20" y="432">치른 것: 결과지를 바로 못 받고 나중에 받으러 온다</text><text x="180" y="324">치른 것: 여러 개가 함께 돌아도 되는 코드, 메모리 1.1GB → 2.8GB</text><text x="340" y="216">치른 것: PDF 처리 약 20% 감소, 코드 1.4배, 배포 설정 4배, 새 종류의 고장</text><text x="500" y="108">치른 것: 처음 3분은 더 밀린다. 줄이는 때도 잘 잡아야 한다</text></g>
+        </g>
+      </svg>
+      </div>
+      <figcaption>칸을 건너뛰지 않는 것이 핵심이다. 아래 두 칸은 서비스를 나누지 않고도 할 수 있고, 예약을 지키는 효과의 대부분이 거기서 나왔다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>다섯 가지 모양을 나란히 놓으면</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>v1 모놀리스</th><th>v2 떼어 냄</th><th>v2 2개</th><th>v3 나눔</th><th>v4 자동</th></tr></thead>
+      <tbody>
+        <tr><td>폭주 때 예약 성공</td><td>5.6~9%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+        <tr><td>폭주 때 예약 95% 응답</td><td>10초 넘음</td><td>38~46ms</td><td>41~46ms</td><td>22~29ms</td><td>64~74ms</td></tr>
+        <tr><td>폭주 10분 동안 실패</td><td>–</td><td>–</td><td>0건</td><td>0건</td><td>–</td></tr>
+        <tr><td>폭주 중 PDF 처리</td><td>무너짐</td><td>초당 30건</td><td>25건</td><td>19~22건</td><td>5~6건</td></tr>
+        <tr><td>프로세스 하나가 죽을 때 실패</td><td>–</td><td>약 1,600건</td><td>28~48건</td><td>PDF 쪽 0건, 예약 쪽 21~80건</td><td>–</td></tr>
+        <tr><td>나쁜 작업이 계속 죽일 때 실패</td><td>–</td><td>5,753건</td><td>250건</td><td>0건</td><td>–</td></tr>
+        <tr><td>배포할 때 실패</td><td>–</td><td>1,630건</td><td>0건</td><td>0건</td><td>–</td></tr>
+        <tr><td>DB가 20초 끊길 때</td><td>–</td><td>모두 멈춤</td><td>모두 멈춤</td><td>모두 멈춤</td><td>–</td></tr>
+        <tr><td>부하가 없을 때 메모리</td><td>–</td><td>1.1GB</td><td>2.8GB</td><td>3.1GB</td><td>2.8GB</td></tr>
+      </tbody>
+    </table></div>
+    <p>– 는 재지 않은 것이다. 메모리에는 쿠버네티스(약 1GB)와 RabbitMQ를 넣고 PostgreSQL은 뺐다. 모놀리스 1개는 쿠버네티스 없이 돌았다. 나눠서 늘어난 메모리는 0.3GB뿐이고, 큰 차이는 쿠버네티스를 쓰면서 생긴다.</p>
+  </div></section>
+
+  <section class="band wash"><div class="in two">
+    <div>
+      <h2>나눈다</h2>
+      <ul class="plain">
+        <li><strong>한쪽의 사고가 다른 쪽을 끌고 간다.</strong> 결과지 한 건이 만드는 쪽을 번번이 죽여도 v3의 예약은 한 건도 실패하지 않았다. 2개를 띄운 모놀리스는 죽을 때마다 30~80건이 실패했다.</li>
+        <li><strong>한쪽만 크게 늘려야 한다.</strong> 무거운 일에 다른 크기의 장비나 다른 개수가 필요하고, 실제로 늘릴 자원이 있다.</li>
+        <li><strong>따로 배포해야 하는 팀이 둘 이상이다.</strong> 이 실험으로는 확인하지 못했지만, 고칠 때마다 전체를 다시 띄우지 않아도 되는 것은 확인했다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 나누지 않는다</h2>
+      <ul class="plain">
+        <li><strong>느려서.</strong> 같은 자원이면 나눈 쪽이 PDF를 더 적게 만들었다. 무거운 일을 대기열로 떼어 내는 것이 먼저다.</li>
+        <li><strong>끊겨서.</strong> 2개를 띄우면 대부분 풀린다. 모놀리스 2개는 처음에 정한 통과 기준 여섯 가지 가운데 다섯을 채웠다. 나누고 1개만 띄운 서비스는 오히려 11초 끊겼다.</li>
+        <li><strong>DB가 하나라서.</strong> 나눠도 PostgreSQL이 하나면 함께 멈춘다. 그 문제는 DB 쪽에서 풀어야 한다.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>시작할 때 적은 이유 셋은 맞았나</h2>
+    <div class="scroll"><table class="narrow prose">
+      <thead><tr><th>나누면 얻는다고 적은 것</th><th>확인한 것</th></tr></thead>
+      <tbody>
+        <tr><td>PDF가 밀려도 예약은 빠르다</td><td>맞다. 하지만 나누지 않은 v2도 100% 지켰다. 나눠서 더 얻은 것은 95% 응답 약 20ms다</td></tr>
+        <tr><td>PDF가 죽어도 예약은 산다</td><td>맞다. 나누는 가장 큰 이유다. 번번이 죽는 경우에도 예약 실패 0건</td></tr>
+        <tr><td>PDF만 따로 늘리고 따로 배포한다</td><td>따로 배포는 맞다(실패 0건). 따로 늘리기는 늘릴 CPU가 있고 부하가 3분 넘게 이어질 때만 맞다</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>재 보지 않았으면 몰랐을 것</h2>
+    <ul class="plain">
+      <li><strong>막 켠 자바는 느리다.</strong> PDF 한 건에 CPU를 2.5배 넘게 쓴다. 배포, 재시작, 자동 확장이 모두 이 값을 치른다.</li>
+      <li><strong>컨테이너를 작게 나누면 자바의 기본 설정이 바뀐다.</strong> 1.8GB보다 작으면 메모리 정리 방식이 달라져 작업자가 일한 시간의 37%를 멈췄다.</li>
+      <li><strong>DB가 끊겼다 돌아오면 포기한 요청이 살아난다.</strong> 실패로 안내한 예약 735건이 뒤늦게 저장됐다. 기다리는 시간을 줄이고 바로 거절하게 해 0건으로 만들었다.</li>
+      <li><strong>배포가 성공했다고 새 코드가 도는 것은 아니다.</strong> 이미지가 조용히 안 들어간 채로 옛 코드를 쟀다.</li>
+      <li><strong>자동 확장은 처음 몇 분 동안 짐이다.</strong> 가장 바쁠 때 새 파드를 띄우고 데우느라 처리 속도가 초당 15건에서 4건으로 떨어졌다.</li>
+      <li><strong>시도 횟수 제한이 없으면 작업 한 건이 전체를 세운다.</strong> 제한이 없는 모놀리스는 결과지 한 건 때문에 90초 동안 10번 죽고 뜨기를 되풀이했고, 예약도 사실상 모두 끊겼다.</li>
+    </ul>
+  </div></section>
+
+  <section class="band"><div class="in two">
+    <div>
+      <h2>이 결과를 믿을 수 있는 범위</h2>
+      <ul class="plain">
+        <li>노트북 한 대에서 쟀다. 노드를 더 붙일 때의 이득은 확인하지 못했다.</li>
+        <li>사고 시험은 한두 번씩 쟀다. 0건과 1,000건의 차이는 믿을 수 있지만 20건과 80건의 차이는 믿을 수 없다.</li>
+        <li>가장 길게 건 폭주가 10분이다(모놀리스 2개와 v3). 몇 시간씩 이어지는 부하는 재지 않았다.</li>
+        <li>번번이 죽이는 작업은 시험용 장치로 흉내 냈다. 다만 메모리 한도로 파드가 죽는 일은 7단계에서 실제로 두 번 있었다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>더 해 볼 만한 것</h2>
+      <ul class="plain">
+        <li>DB를 둘로 띄워 하나가 죽어도 이어지게 하기. 지금 남은 가장 큰 약점이다.</li>
+        <li>여러 서비스를 지나가는 요청 하나를 끝까지 따라가 보기(추적).</li>
+        <li>클라우드에서 노드가 늘어나는 자동 확장을 몇 시간만 재 보기.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+
+<article id="stage-9">
+  <section class="band blue"><div class="in">
+    <h1>9단계. DB를 둘로 띄우면 20여 초 만에 이어지지만, 설정에 따라 확정한 예약이 사라진다</h1>
+    <p>8단계까지는 어떤 모양이든 DB가 끊기면 되살릴 때까지 모두 멈췄다. 이번에는 DB를 하나 더 띄웠다. 주 DB가 일하는 동안 대기 DB(스탠바이)는 같은 내용을 계속 베껴 두다가, 주 DB가 죽으면 이어받는다. 확정이라고 먼저 답하고 나중에 베끼면 비동기 복제, 대기 DB까지 적은 다음에 답하면 동기 복제다.</p>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 324" role="img" aria-label="사고마다 90초 동안 예약을 확정해 준 시간을 그린 띠 여섯 줄. 주 DB 장비가 죽으면 두 복제 방식 모두 22~25초 뒤에 이어진다. 주 DB가 대기 DB와만 끊기면 비동기 복제는 12초쯤 더 확정한 예약이 나중에 사라지고, 동기 복제는 26초 멈추지만 사라지는 예약이 없다. 네트워크가 말없이 끊기면 기본값은 28초, 고친 설정은 22초 뒤에 이어진다.">
+<text x="214" y="34" font-size="16" font-weight="600" fill="currentColor">주 DB 장비가 죽음</text>
+<text x="204" y="62" font-size="14" text-anchor="end" fill="currentColor">비동기 복제</text><rect x="214.0" y="46" width="112.9" height="22" style="fill:#7cc4f0"/><rect x="326.9" y="46" width="8.1" height="22" style="fill:#c9d6de"/><rect x="335.0" y="46" width="169.4" height="22" style="fill:#ff8d78"/><rect x="504.4" y="46" width="8.1" height="22" style="fill:#c9d6de"/><rect x="512.5" y="46" width="427.5" height="22" style="fill:#7cc4f0"/><path d="M335.3 43V71" stroke="currentColor" stroke-width="2"/>
+<text x="204" y="92" font-size="14" text-anchor="end" fill="currentColor">동기 복제</text><rect x="214.0" y="76" width="112.9" height="22" style="fill:#7cc4f0"/><rect x="326.9" y="76" width="8.1" height="22" style="fill:#c9d6de"/><rect x="335.0" y="76" width="193.6" height="22" style="fill:#ff8d78"/><rect x="528.6" y="76" width="24.2" height="22" style="fill:#c9d6de"/><rect x="552.8" y="76" width="387.2" height="22" style="fill:#7cc4f0"/><path d="M334.3 73V101" stroke="currentColor" stroke-width="2"/>
+<text x="214" y="132" font-size="16" font-weight="600" fill="currentColor">주 DB가 대기 DB와만 끊김 (앱과는 이어져 있음)</text>
+<text x="204" y="160" font-size="14" text-anchor="end" fill="currentColor">비동기 복제</text><rect x="214.0" y="144" width="129.1" height="22" style="fill:#7cc4f0"/><rect x="343.1" y="144" width="104.9" height="22" style="fill:#ffd166"/><rect x="447.9" y="144" width="121.0" height="22" style="fill:#ff8d78"/><rect x="568.9" y="144" width="8.1" height="22" style="fill:#c9d6de"/><rect x="577.0" y="144" width="363.0" height="22" style="fill:#7cc4f0"/><path d="M347.1 141V169" stroke="currentColor" stroke-width="2"/>
+<text x="204" y="190" font-size="14" text-anchor="end" fill="currentColor">동기 복제</text><rect x="214.0" y="174" width="112.9" height="22" style="fill:#7cc4f0"/><rect x="326.9" y="174" width="8.1" height="22" style="fill:#c9d6de"/><rect x="335.0" y="174" width="209.7" height="22" style="fill:#ff8d78"/><rect x="544.7" y="174" width="395.3" height="22" style="fill:#7cc4f0"/><path d="M334.5 171V199" stroke="currentColor" stroke-width="2"/>
+<text x="214" y="230" font-size="16" font-weight="600" fill="currentColor">주 DB의 네트워크가 말없이 끊김</text>
+<text x="204" y="258" font-size="14" text-anchor="end" fill="currentColor">연결 설정이 기본값</text><rect x="214.0" y="242" width="112.9" height="22" style="fill:#7cc4f0"/><rect x="326.9" y="242" width="8.1" height="22" style="fill:#c9d6de"/><rect x="335.0" y="242" width="217.8" height="22" style="fill:#ff8d78"/><rect x="552.8" y="242" width="387.2" height="22" style="fill:#7cc4f0"/><path d="M332.2 239V267" stroke="currentColor" stroke-width="2"/>
+<text x="204" y="288" font-size="14" text-anchor="end" fill="currentColor">연결 설정을 고침</text><rect x="214.0" y="272" width="112.9" height="22" style="fill:#7cc4f0"/><rect x="326.9" y="272" width="8.1" height="22" style="fill:#c9d6de"/><rect x="335.0" y="272" width="177.5" height="22" style="fill:#ff8d78"/><rect x="512.5" y="272" width="16.1" height="22" style="fill:#c9d6de"/><rect x="528.6" y="272" width="411.4" height="22" style="fill:#7cc4f0"/><path d="M335.3 269V297" stroke="currentColor" stroke-width="2"/>
+<text x="214.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">0초</text><text x="335.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">15초</text><text x="456.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">30초</text><text x="577.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">45초</text><text x="698.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">60초</text><text x="819.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">75초</text><text x="940.0" y="316" font-size="14" text-anchor="middle" fill="currentColor">90초</text>
+</svg>
+      </div>
+      <div class="key"><span style="--c:#7cc4f0">예약을 제대로 확정</span><span style="--c:#c9d6de">일부만 확정</span><span style="--c:#ff8d78">거의 확정하지 못함</span><span style="--c:#ffd166">확정이라고 답했지만 나중에 사라짐</span></div>
+      <figcaption>바쁨 부하(초당 예약 100, 조회 300, PDF 접수 20)를 90초 걸고 세로선에서 사고를 냈다. 끝난 뒤 확정이라고 답한 예약이 DB에 정말 있는지 한 건씩 맞춰 봤다. DB가 하나라면 되살릴 때까지 빨간 칸이 이어진다.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>둘만으로는 부족해서 판정자가 하나 더 필요하다</h2>
+    <p>연락이 끊겼을 때 상대가 죽은 것인지 줄만 끊긴 것인지 둘이서는 가릴 수 없다. 둘 다 주인이라고 나서면 예약이 양쪽에 따로 쌓인다. 그래서 작은 판정자(etcd)를 하나 더 두고, 거기에 이름을 적은 쪽만 주인이 된다. 적은 이름은 20초가 지나면 지워지므로 주인은 5초마다 새로 적는다. 주인이 죽으면 이름이 지워지고 대기 DB가 제 이름을 적는다. 이 일은 DB마다 붙어 있는 Patroni라는 공개 도구가 맡는다.</p>
+    <p>오라클의 Data Guard, 티베로의 TSC와 같은 방식이다. 디스크 하나를 여러 서버가 함께 쓰는 RAC나 TAC와는 다르다. 앱은 8단계의 결론인 모놀리스 2개로 두고 DB만 바꿨다.</p>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 330" role="img" aria-label="모놀리스 2개는 두 DB의 주소를 모두 알고 주 DB에만 붙는다. 주 DB는 바뀐 내용을 대기 DB로 계속 보낸다. 두 DB는 판정자 etcd에 누가 주인인지 적고 5초마다 갱신한다">
+  <defs><marker id="s9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="4" y="46" width="196" height="76"/><rect x="4" y="176" width="196" height="76"/>
+  </g>
+  <g fill="currentColor" font-size="15" text-anchor="middle">
+    <text x="102" y="80" font-weight="600">모놀리스 1</text><text x="102" y="102">예약, 조회, PDF</text>
+    <text x="102" y="210" font-weight="600">모놀리스 2</text><text x="102" y="232">예약, 조회, PDF</text>
+  </g>
+  <rect x="392" y="40" width="220" height="92" style="fill:var(--blue)"/>
+  <rect x="392" y="170" width="220" height="92" fill="none" style="stroke:var(--blue)" stroke-width="3" stroke-dasharray="7 5"/>
+  <g font-size="15" text-anchor="middle">
+    <g style="fill:var(--bg)"><text x="502" y="76" font-weight="600">주 DB</text><text x="502" y="98">읽기와 쓰기를 모두 받는다</text><text x="502" y="120" font-size="14">1코어, 1.5GB</text></g>
+    <g fill="currentColor"><text x="502" y="206" font-weight="600">대기 DB</text><text x="502" y="228">그대로 베껴 둔다</text><text x="502" y="250" font-size="14">1코어, 1.5GB</text></g>
+  </g>
+  <rect x="792" y="104" width="164" height="94" fill="none" stroke="currentColor" stroke-width="2"/>
+  <g fill="currentColor" font-size="15" text-anchor="middle"><text x="874" y="138" font-weight="600">판정자 (etcd)</text><text x="874" y="160">“주인: 주 DB”</text><text x="874" y="182" font-size="14">0.02코어, 11MB</text></g>
+  <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#s9a)">
+    <path d="M200 84H386"/><path d="M200 214L386 104"/>
+    <path d="M502 132V164"/>
+    <path d="M612 86L786 134"/><path d="M612 216L786 168"/>
+  </g>
+  <path d="M200 236H386" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" fill="none" opacity=".7"/>
+  <g fill="currentColor" font-size="14">
+    <text x="293" y="74" text-anchor="middle">주인에게만 붙는다</text>
+    <text x="293" y="256" text-anchor="middle">주소만 알고 있다</text>
+    <text x="514" y="154">바뀐 내용을 계속 보낸다</text>
+    <text x="706" y="92" text-anchor="middle">5초마다 갱신</text>
+    <text x="706" y="222" text-anchor="middle">자리가 비는지 살핀다</text>
+  </g>
+  <text x="4" y="308" font-size="15" fill="currentColor">20초 동안 갱신이 없으면 자리가 비고, 대기 DB가 이름을 적은 뒤 주인이 된다.</text>
+</svg>
+      </div>
+    </figure>
+  </div></section>
+
+  <section class="band wash"><div class="in">
+    <h2>예상과 실제</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>사고</th><th>DB 구성</th><th>예상한 끊김</th><th>실제 끊김</th><th>잃은 예약</th></tr></thead>
+      <tbody>
+        <tr><td>DB 프로세스만 죽음</td><td>하나</td><td>2~4초</td><td>2.4초</td><td>0건</td></tr>
+        <tr><td>주 DB 프로세스만 죽음</td><td>둘, 비동기</td><td>3~8초</td><td>3~10초</td><td>0건</td></tr>
+        <tr><td>주 DB 장비가 죽음</td><td>둘, 기본값</td><td>25~33초</td><td>35초</td><td>0건</td></tr>
+        <tr><td>주 DB 장비가 죽음</td><td>둘, 비동기</td><td>17~23초</td><td>22초</td><td>0건</td></tr>
+        <tr><td>주 DB 장비가 죽음</td><td>둘, 동기</td><td>17~23초</td><td>22~25초</td><td>0건</td></tr>
+        <tr><td>주 DB가 말없이 끊김</td><td>둘, 기본값</td><td>끝까지</td><td>28~34초</td><td>0건</td></tr>
+        <tr><td>주 DB가 말없이 끊김</td><td>둘, 비동기</td><td>20~28초</td><td>20~22초</td><td>0건</td></tr>
+        <tr><td>주 DB만 고립</td><td>둘, 비동기</td><td>10~20초</td><td>15~16초</td><td><strong>1,384건, 1,273건</strong></td></tr>
+        <tr><td>주 DB만 고립</td><td>둘, 동기</td><td>20초 안팎</td><td>26~27초</td><td>0건</td></tr>
+        <tr><td>대기 DB가 죽음</td><td>둘, 동기</td><td>2~5초</td><td>1.6초</td><td>0건</td></tr>
+        <tr><td>계획된 전환</td><td>둘, 동기</td><td>1~3초</td><td>1.5초</td><td>0건</td></tr>
+        <tr><td>판정자가 40초 죽음</td><td>둘, 동기 (안전장치 끔)</td><td>30초 남짓</td><td>40초</td><td>0건</td></tr>
+        <tr><td>판정자가 40초 죽음</td><td>둘, 동기</td><td>없음</td><td>없음</td><td>0건</td></tr>
+      </tbody>
+    </table></div>
+    <p>기본값은 주인이 죽었다고 보기까지의 시간(30초)과 앱의 DB 연결 설정을 손대지 않은 것이다. 나머지는 20초로 줄이고 연결 설정도 고쳤다.</p>
+    <p>DB 프로세스만 죽는 작은 사고에서는 둘이라고 나을 것이 없다. 대기 DB로 넘기지 않고 그 자리에서 다시 띄우기 때문이다. 하나일 때는 Docker가 곧바로 띄워 세 번 모두 2.4초였지만, 둘일 때는 5초마다 살피므로 언제 죽느냐에 따라 3초일 때도 10초일 때도 있었다. 판정자가 죽는 사고에서는 안전장치(failsafe_mode)가 0초와 40초를 갈랐다. 켜 두면 주 DB가 대기 DB에게 직접 물어 확인하고 계속 일한다. 끄면 주 DB가 스스로 물러나 멀쩡한 DB 둘이 모두 멈춘다.</p>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <h2>죽는 것보다 나쁜 것은, 살아서 혼자 남는 것이다</h2>
+    <p>주 DB가 죽지 않고 대기 DB, 판정자와만 연락이 끊겼다. 앱과는 이어져 있으므로 주 DB는 자기가 아직 주인인 줄 안다. 비동기 복제에서는 스스로 물러날 때까지 12초 동안 예약을 계속 확정했다. 그 뒤 대기 DB가 새 주인이 되면서, 옛 주인이 혼자 받아 둔 것은 모두 버려졌다. 둘이 함께 주인이었던 때는 없었는데도 잃었다.</p>
+    <figure>
+      <h3>비동기 복제: 확정한 예약 1,273건이 사라졌다</h3>
+      <div class="scroll">
+<svg viewBox="0 0 960 236" role="img" aria-label="비동기 복제. 두 DB 사이가 끊긴 뒤에도 옛 주인이 12초쯤 예약을 확정했고 그 예약은 나중에 모두 사라졌다. 그 뒤 15초쯤 아무도 확정하지 못하다가 새 주인이 이어받았다.">
+<g fill="currentColor" font-size="15" text-anchor="end"><text x="164" y="77" font-weight="600">앱이 한 답</text><text x="164" y="131" font-weight="600">옛 주인 (pg2)</text><text x="164" y="185" font-weight="600">새 주인 (pg1)</text></g>
+<rect x="176.0" y="56" width="150.9" height="30" style="fill:var(--blue)"/><text x="251.4" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정</text><rect x="326.9" y="56" width="113.1" height="30" style="fill:light-dark(#f2b632,#ffd166)"/><text x="383.4" y="77" text-anchor="middle" font-size="14" fill="#2b1d00" font-weight="600">나중에 사라짐</text><rect x="440.0" y="56" width="139.7" height="30" style="fill:var(--red)"/><text x="509.8" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정 못 함</text><rect x="579.7" y="56" width="364.3" height="30" style="fill:var(--blue)"/><text x="761.8" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정</text>
+<rect x="176.0" y="110" width="265.1" height="30" style="fill:var(--blue)"/><text x="308.6" y="131" text-anchor="middle" font-size="14" style="fill:var(--bg)">주인</text><rect x="441.1" y="110" width="475.4" height="30" style="fill:var(--gray)"/><text x="678.9" y="131" text-anchor="middle" font-size="14" style="fill:currentColor">멈춤</text><rect x="916.6" y="111.5" width="27.4" height="27" fill="none" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="176.0" y="165.5" width="384.0" height="27" fill="none" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/><text x="368.0" y="185" text-anchor="middle" font-size="14" style="fill:currentColor">대기</text><rect x="560.0" y="164" width="384.0" height="30" style="fill:var(--blue)"/><text x="752.0" y="185" text-anchor="middle" font-size="14" style="fill:var(--bg)">주인</text>
+<g stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"><path d="M326.9 40V200"/><path d="M579.8 40V200"/></g><g fill="currentColor" font-size="14"><text x="326.9" y="30" text-anchor="middle">두 DB 사이가 끊김</text><text x="579.8" y="30" text-anchor="middle">다시 이어짐</text></g>
+<g fill="currentColor" font-size="14" text-anchor="middle"><text x="176.0" y="224">0초</text><text x="313.1" y="224">15초</text><text x="450.3" y="224">30초</text><text x="587.4" y="224">45초</text><text x="724.6" y="224">60초</text><text x="861.7" y="224">75초</text></g>
+</svg>
+      </div>
+    </figure>
+    <figure>
+      <h3>동기 복제: 더 오래 멈췄지만 잃은 것이 없다</h3>
+      <div class="scroll">
+<svg viewBox="0 0 960 236" role="img" aria-label="동기 복제. 두 DB 사이가 끊긴 순간부터 확정하지 못했고, 26초 뒤 새 주인이 이어받았다. 사라진 예약은 없다.">
+<g fill="currentColor" font-size="15" text-anchor="end"><text x="164" y="77" font-weight="600">앱이 한 답</text><text x="164" y="131" font-weight="600">옛 주인 (pg2)</text><text x="164" y="185" font-weight="600">새 주인 (pg1)</text></g>
+<rect x="176.0" y="56" width="136.5" height="30" style="fill:var(--blue)"/><text x="244.3" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정</text><rect x="310.0" y="56" width="241.6" height="30" style="fill:var(--red)"/><text x="430.8" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정 못 함</text><rect x="551.6" y="56" width="392.4" height="30" style="fill:var(--blue)"/><text x="747.8" y="77" text-anchor="middle" font-size="14" style="fill:var(--bg)">확정</text>
+<rect x="176.0" y="110" width="237.7" height="30" style="fill:var(--blue)"/><text x="294.9" y="131" text-anchor="middle" font-size="14" style="fill:var(--bg)">주인</text><rect x="413.7" y="110" width="502.9" height="30" style="fill:var(--gray)"/><text x="665.1" y="131" text-anchor="middle" font-size="14" style="fill:currentColor">멈춤</text><rect x="916.6" y="111.5" width="27.4" height="27" fill="none" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="176.0" y="165.5" width="356.6" height="27" fill="none" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/><text x="354.3" y="185" text-anchor="middle" font-size="14" style="fill:currentColor">대기</text><rect x="532.6" y="164" width="411.4" height="30" style="fill:var(--blue)"/><text x="738.3" y="185" text-anchor="middle" font-size="14" style="fill:var(--bg)">주인</text>
+<g stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"><path d="M312.5 40V200"/><path d="M578.3 40V200"/></g><g fill="currentColor" font-size="14"><text x="312.5" y="30" text-anchor="middle">두 DB 사이가 끊김</text><text x="578.3" y="30" text-anchor="middle">다시 이어짐</text></g>
+<g fill="currentColor" font-size="14" text-anchor="middle"><text x="176.0" y="224">0초</text><text x="313.1" y="224">15초</text><text x="450.3" y="224">30초</text><text x="587.4" y="224">45초</text><text x="724.6" y="224">60초</text><text x="861.7" y="224">75초</text></g>
+</svg>
+      </div>
+    </figure>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>주 DB만 고립된 사고</th><th>비동기 복제</th><th>동기 복제</th></tr></thead>
+      <tbody>
+        <tr><td>예약이 끊긴 시간</td><td>15~16초</td><td>26~27초</td></tr>
+        <tr><td>확정이라고 답했는데 사라진 예약</td><td><strong>1,384건, 1,273건</strong></td><td>0건</td></tr>
+        <tr><td>그중 번호가 다른 사람에게 다시 나간 것</td><td>1,358건, 1,270건</td><td>0건</td></tr>
+        <tr><td>접수했는데 사라진 PDF</td><td>277건, 255건</td><td>0건</td></tr>
+        <tr><td>저장됐지만 답을 못 받은 예약</td><td>0건</td><td>16건, 17건</td></tr>
+      </tbody>
+    </table></div>
+    <p>번호가 다시 나간 것이 특히 위험하다. 이 앱은 번호만으로 취소를 받는다. 예약이 사라진 사람이 자기 번호로 취소하면, 같은 번호를 새로 받은 사람의 예약이 취소된다(코드로 확인했고 시험하지는 않았다).</p>
+  </div></section>
+  <section class="band wash"><div class="in">
+    <h2>말없이 끊겼을 때, 예약은 이어졌지만 PDF는 끝까지 멈췄다</h2>
+    <p>주 DB의 네트워크가 끊기면 앱에는 아무 신호도 오지 않는다. 연결 설정이 기본값이면 앱이 죽은 연결을 붙잡고 끝까지 멈출 것으로 예상했다. 예약에는 틀렸고 PDF에는 맞았다. 앱은 살아 있고 예약도 되므로 겉으로는 멀쩡해 보인다.</p>
+    <figure>
+      <div class="scroll">
+<svg viewBox="0 0 960 230" role="img" aria-label="주 DB의 네트워크가 말없이 끊긴 뒤. 기본값에서는 예약이 28초 뒤에 이어졌지만 PDF는 네트워크가 돌아온 80초 뒤까지 한 건도 만들어지지 않았다. 고친 설정에서는 예약과 PDF가 22초쯤 뒤에 함께 이어졌다.">
+<text x="134" y="34" font-size="16" font-weight="600" fill="currentColor">연결 설정이 기본값</text>
+<text x="124" y="62" font-size="14" text-anchor="end" fill="currentColor">예약 확정</text><rect x="134.0" y="46" width="102.6" height="22" style="fill:#7cc4f0"/><rect x="236.6" y="46" width="7.3" height="22" style="fill:#c9d6de"/><rect x="243.9" y="46" width="197.8" height="22" style="fill:#ff8d78"/><rect x="441.7" y="46" width="351.7" height="22" style="fill:#7cc4f0"/><text x="124" y="90" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="134.0" y="74" width="7.3" height="22" style="fill:#c9d6de"/><rect x="141.3" y="74" width="95.3" height="22" style="fill:#7cc4f0"/><rect x="236.6" y="74" width="7.3" height="22" style="fill:#c9d6de"/><rect x="243.9" y="74" width="586.2" height="22" style="fill:#ff8d78"/><rect x="830.1" y="74" width="109.9" height="22" style="fill:#7cc4f0"/><path d="M241.3 42V102" stroke="currentColor" stroke-width="2"/><path d="M821.2 42V102" stroke="currentColor" stroke-width="2"/>
+<text x="134" y="134" font-size="16" font-weight="600" fill="currentColor">연결 설정을 고침</text>
+<text x="124" y="162" font-size="14" text-anchor="end" fill="currentColor">예약 확정</text><rect x="134.0" y="146" width="102.6" height="22" style="fill:#7cc4f0"/><rect x="236.6" y="146" width="7.3" height="22" style="fill:#c9d6de"/><rect x="243.9" y="146" width="161.2" height="22" style="fill:#ff8d78"/><rect x="405.1" y="146" width="14.7" height="22" style="fill:#c9d6de"/><rect x="419.8" y="146" width="373.7" height="22" style="fill:#7cc4f0"/><text x="124" y="190" font-size="14" text-anchor="end" fill="currentColor">PDF 완성</text><rect x="134.0" y="174" width="102.6" height="22" style="fill:#7cc4f0"/><rect x="236.6" y="174" width="7.3" height="22" style="fill:#c9d6de"/><rect x="243.9" y="174" width="153.9" height="22" style="fill:#ff8d78"/><rect x="397.8" y="174" width="22.0" height="22" style="fill:#c9d6de"/><rect x="419.8" y="174" width="373.7" height="22" style="fill:#7cc4f0"/><path d="M244.1 142V202" stroke="currentColor" stroke-width="2"/><path d="M824.0 142V202" stroke="currentColor" stroke-width="2"/>
+<text x="134.0" y="222" font-size="14" text-anchor="middle" fill="currentColor">0초</text><text x="243.9" y="222" font-size="14" text-anchor="middle" fill="currentColor">15초</text><text x="353.8" y="222" font-size="14" text-anchor="middle" fill="currentColor">30초</text><text x="463.7" y="222" font-size="14" text-anchor="middle" fill="currentColor">45초</text><text x="573.6" y="222" font-size="14" text-anchor="middle" fill="currentColor">60초</text><text x="683.5" y="222" font-size="14" text-anchor="middle" fill="currentColor">75초</text><text x="793.5" y="222" font-size="14" text-anchor="middle" fill="currentColor">90초</text><text x="903.4" y="222" font-size="14" text-anchor="middle" fill="currentColor">105초</text>
+</svg>
+      </div>
+      <div class="key"><span style="--c:#7cc4f0">제대로 처리</span><span style="--c:#c9d6de">일부만 처리</span><span style="--c:#ff8d78">거의 처리하지 못함</span></div>
+      <figcaption>세로선은 네트워크를 끊은 때와 되돌린 때다. 요청은 90초까지 보냈다.</figcaption>
+    </figure>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>주 DB의 네트워크가 말없이 끊김</th><th>기본값</th><th>고친 설정</th></tr></thead>
+      <tbody>
+        <tr><td>예약이 끊긴 시간</td><td>28~34초</td><td>20~22초</td></tr>
+        <tr><td>PDF를 다시 만들기까지</td><td><strong>80~81초</strong> (네트워크가 돌아올 때까지)</td><td>19~21초</td></tr>
+        <tr><td>예약이 이어진 뒤에도 묶여 있던 DB 연결</td><td>앱마다 웹 10개 중 7~8개, PDF 2개 중 1개</td><td>없음 (2~3초 안에 모두 풀림)</td></tr>
+        <tr><td>끊긴 동안 실패를 알기까지</td><td>5.0~5.5초</td><td>4~5ms</td></tr>
+      </tbody>
+    </table></div>
+    <p>앱은 DB 연결을 미리 열어 두고 돌려 쓴다. 방금 쓴 연결은 살아 있는지 확인하지 않고 다시 쓰므로, 끊긴 직후의 요청들이 죽은 연결에 묻고 답을 기다렸다. 기본값에는 기다리는 시간의 한도가 없어서 79초를 기다린 조회도 있었다. 예약은 남은 연결 두세 개로 버텼지만, PDF 작업자는 앱마다 하나뿐이라 그 하나가 묶이자 전부 멈췄다.</p>
+    <p>고친 설정은 DB 주소 뒤에 붙인다. 연결은 2초, 답은 5초 넘게 기다리지 않고, 주인이 누구인지 2초마다 다시 본다.</p>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2>동기 복제가 평소에 내는 값은 예약 한 건에 2~4ms다</h2>
+    <p>비동기와 동기를 20초씩 번갈아 여섯 번씩 재서, 노트북에서 도는 다른 일이 양쪽에 똑같이 섞이게 했다. 부하는 초당 예약 100건, 조회 300건이고 PDF는 뺐다.</p>
+    <div class="scroll"><table class="narrow">
+      <thead><tr><th>응답 시간</th><th>비동기 복제</th><th>동기 복제</th><th>짝마다의 차이</th></tr></thead>
+      <tbody>
+        <tr><td>예약 중앙값</td><td>4.5ms</td><td>6.9ms</td><td><strong>+2.4ms (2.2~3.6)</strong></td></tr>
+        <tr><td>예약 95%</td><td>6.5ms</td><td>14.3ms</td><td>+8.3ms (2.0~38.8)</td></tr>
+        <tr><td>빈자리 조회 중앙값</td><td>1.3ms</td><td>1.3ms</td><td>0.0ms (-0.1~0.3)</td></tr>
+      </tbody>
+    </table></div>
+    <p>예약은 대기 DB의 디스크에 적혔다는 답을 기다렸다가 확정한다. 조회는 적을 것이 없어 그대로다. 예약의 느린 쪽 5%는 여섯 번 중 세 번이 20~45ms까지 올라, 진짜 장비에서 다시 재 봐야 한다.</p>
+    <p>DB 쪽 자원은 둘이 하나보다 CPU를 1.2~1.3배, 메모리를 1.9배 썼다(바쁨 부하 60초, 세 번씩).</p>
+  </div></section>
+  <section class="band"><div class="in two">
+    <div>
+      <h2>알게 된 것</h2>
+      <ul class="plain">
+        <li><strong>DB 장비가 죽어도 20여 초 만에 스스로 이어진다.</strong> 그 시간의 대부분은 죽었다고 보기까지 기다리는 20초다. 하나일 때는 사람이 되살릴 때까지 멈춘다.</li>
+        <li><strong>둘로 띄운다면 동기 복제를 고르겠다.</strong> 비동기는 드문 사고 한 번에 확정한 예약 1,300건 안팎을 잃고 그 번호를 남에게 다시 내줬다. 동기는 예약 한 건에 2~4ms를 더 쓸 뿐이다.</li>
+        <li><strong>DB만 둘로 늘려서는 부족하다.</strong> 앱의 연결 설정이 기본값이면 DB가 넘어간 뒤에도 PDF가 끝까지 멈춰 있었다. 겉으로는 멀쩡해 보여서 더 위험하다.</li>
+        <li><strong>판정자가 새 약점이 된다.</strong> 안전장치(failsafe_mode)를 켜지 않으면 멀쩡한 DB 둘이 판정자 때문에 40초 멈춘다.</li>
+        <li><strong>예상을 먼저 적어 두면 잘못 잰 것을 알아챈다.</strong> 판정자가 실제로는 죽지 않은 시험이 두 번 있었다. 30초 넘게 멈출 것으로 예상했는데 0.2초가 나와서 찾아냈고, 고친 뒤 다시 쟀다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>아직 모르는 것</h2>
+      <ul class="plain">
+        <li>판정자가 셋일 때. 하나만 띄웠고, 판정자와 주 DB가 함께 죽는 경우는 재지 않았다.</li>
+        <li>대기 DB가 없는 동안의 사고. 그동안에는 동기 복제도 주 DB 혼자 받으므로 잃을 수 있다.</li>
+        <li>진짜 장비와 네트워크의 사고. 모두 노트북 한 대 안의 컨테이너로 흉내 냈다.</li>
+        <li>흩어짐. 사고마다 한 번에서 세 번씩만 쟀다. 0건과 1,300건의 차이는 믿을 수 있지만 22초와 25초의 차이는 믿을 수 없다.</li>
+      </ul>
+    </div>
+  </div></section>
+</article>
+</main>
+
+<script>
+{
+  // 단계를 마치면 done 을 true 로 바꾸고 <article id="stage-N"> 을 추가한다
+  const stages = [
+    ['모놀리스 v1', true], ['부하 시나리오', true], ['v1 무너뜨리기', true], ['모놀리스 개선 v2', true],
+    ['서비스 분리 v3', true], ['장애 시험', true], ['자동 확장 v4', true], ['결과 정리', true], ['DB 를 둘로', true]];
+  const list = document.getElementById('stages');
+  const latest = stages.reduce((n, s, i) => s[1] ? i + 1 : n, 1);
+  function show() {
+    const m = location.hash.match(/^#stage-(\d+)$/);
+    const now = m && stages[m[1] - 1]?.[1] ? +m[1] : latest;
+    document.querySelectorAll('article').forEach(a => a.hidden = a.id !== 'stage-' + now);
+    list.innerHTML = stages.map(([name, done], i) => `<li>${done
+      ? `<a href="#stage-${i + 1}"${i + 1 === now ? ' aria-current="page"' : ''}>${i + 1}. ${name}</a>`
+      : `<span>${i + 1}. ${name} (예정)</span>`}</li>`).join('');
+    center();
+  }
+  function center() {      // 단계가 많아 목차가 넘치면 지금 보는 단계가 가운데 오게 옮긴다
+    const here = list.querySelector('[aria-current]');
+    if (here) list.scrollLeft += here.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - here.offsetWidth) / 2;
+  }
+  addEventListener('resize', center);
+  addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
+  show();
+
+  document.getElementById('cells').innerHTML = '<i></i>'.repeat(80);
+
+  const warm = [159, 99, 77, 66, 63];   // 예열 25초마다 PDF 한 건당 앱 CPU(ms)
+  document.getElementById('warm').innerHTML = warm.map((ms, i) =>
+    `<div class="row"><div>${i * 25}~${(i + 1) * 25}초</div><div class="bar plain-bar"><i></i><i style="width:${ms / 180 * 100}%"></i><b>${ms}ms</b></div></div>`).join('');
+
+  const max = 5.5;   // 막대 전체 폭 = 5.5코어, 한도선 위치 = 3 / 5.5
+  const load = [['평소', '초당 예약 50, 조회 150, PDF 5', 0.12, 0.29, '0.4코어'],
+                ['바쁨', '초당 예약 100, 조회 300, PDF 20', 0.24, 1.16, '1.4코어'],
+                ['연말 폭주', '초당 예약 200, 조회 600, PDF 75', 0.48, 4.36, '4.8코어']];
+  document.getElementById('load').innerHTML = load.map(([name, desc, light, pdf, sum]) =>
+    `<div class="row"><div><strong>${name}, ${sum}</strong><small>${desc}</small></div>
+     <div class="bar"><i style="width:${light / max * 100}%"></i><i style="width:${pdf / max * 100}%"></i></div></div>`).join('');
+}
+</script>
+</body>
+</html>

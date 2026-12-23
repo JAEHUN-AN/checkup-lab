@@ -1,0 +1,32 @@
+# DB 둘(pg1, pg2)이 같이 쓰는 설정. 이름, 주소, 비밀번호는 compose.yaml 이 PATRONI_* 환경 변수로 넘긴다
+scope: checkup
+
+bootstrap:
+  dcs:                       # 처음 만들 때만 쓴다. 그 뒤로는 node deploy/v3.mjs db <모양> 이 바꾼다
+    ttl: 30                  # 주인이 이 시간 동안 이름을 갱신하지 못하면 자리가 빈다
+    loop_wait: 10            # 갱신하고 살피는 간격
+    retry_timeout: 10        # 판정자와 연락이 안 될 때 다시 해 보는 시간. 넘기면 주인이 스스로 물러난다
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      use_pg_rewind: true    # 옛 주인이 돌아오면 갈라진 부분만 되돌리고 대기 DB 로 붙는다
+      parameters:
+        shared_buffers: 384MB        # DB 하나로 잴 때와 같다
+        max_connections: 100
+        wal_log_hints: "on"          # pg_rewind 에 필요하다
+  initdb:
+    - encoding: UTF8
+    - locale: en_US.utf8
+
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data/pgdata
+  bin_dir: /usr/lib/postgresql/16/bin
+  parameters:
+    unix_socket_directories: /var/run/postgresql
+  pg_hba:
+    - local all all trust                                      # 컨테이너 안에서만
+    - host replication replicator 0.0.0.0/0 scram-sha-256
+    - host all all 0.0.0.0/0 scram-sha-256
+
+restapi:
+  listen: 0.0.0.0:8008

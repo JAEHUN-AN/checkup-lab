@@ -1,0 +1,29 @@
+# 대기열 길이를 보고 PDF 작업자 수를 1~3개로 바꾼다 (KEDA). 접속 주소는 deploy/v3.mjs 가 Secret 으로 넣는다
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata: {name: rabbitmq, namespace: checkup}
+spec:
+  secretTargetRef:
+    - {parameter: host, name: checkup-rabbit-url, key: host}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: pdf-worker, namespace: checkup}
+spec:
+  scaleTargetRef: {name: pdf-worker}
+  minReplicaCount: 1
+  maxReplicaCount: 3        # 앱 노드에 704MB 파드가 더 들어가지 않는다
+  pollingInterval: 5        # 5초마다 대기열을 본다
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies: [{type: Pods, value: 3, periodSeconds: 15}]
+        scaleDown:          # 대기열이 비고 5분 지나면 줄인다. 30초로 두었더니 줄이자마자 다시 밀려 흔들렸다(PLAN 13.4)
+          stabilizationWindowSeconds: 300
+          policies: [{type: Pods, value: 3, periodSeconds: 15}]
+  triggers:
+    - type: rabbitmq
+      metadata: {protocol: amqp, queueName: pdf.jobs, mode: QueueLength, value: "20"}      # 파드 하나가 밀린 작업 20건을 맡는다고 본다
+      authenticationRef: {name: rabbitmq}

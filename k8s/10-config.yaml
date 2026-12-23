@@ -1,0 +1,13 @@
+# 모든 서비스가 같이 쓰는 설정. 비밀번호는 여기 두지 않는다(deploy/v3.mjs 가 .env 에서 읽어 Secret 으로 넣는다)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkup-config
+  namespace: checkup
+data:
+  SPRING_PROFILES_ACTIVE: lab
+  DB_HOST: db                # 클러스터 밖의 PostgreSQL. deploy/v3.mjs 가 이 이름의 Service 를 만들어 잇는다
+  DB_PORT: "5432"
+  RABBIT_HOST: rabbitmq      # 클러스터 밖의 RabbitMQ
+  RABBIT_USER: checkup
+  PDF_CRASH_ON: "6000"       # 시험용. 이 번호의 검진 PDF 를 만들려고 하면 프로세스가 죽는다. 부하는 1~5000 만 쓴다

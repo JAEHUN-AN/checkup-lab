@@ -1,0 +1,35 @@
+spring:
+  application.name: result
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:15432}/${DB_NAME:result}
+    username: ${DB_USER:result_svc}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: result
+      maximum-pool-size: ${DB_POOL:5}
+      connection-timeout: 2000      # 연결을 2초 넘게 기다리지 않는다. 기본 30초는 사용자가 기다려 주는 시간(10초)보다 길다
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:checkup}
+    password: ${RABBIT_PASSWORD:}
+    publisher-confirm-type: simple
+    listener.simple.prefetch: 1         # 작업자는 한 번에 하나만 받아 둔다. 죽어도 만들던 것만 다시 돌면 된다
+  mvc.problemdetails.enabled: true
+
+checkup:
+  api.enabled: ${API_ENABLED:true}          # PDF 접수·상태·파일 받기
+  worker:
+    enabled: ${WORKER_ENABLED:true}         # 대기열에서 꺼내 PDF 만들기
+    concurrency: ${PDF_WORKERS:2}           # 이 프로세스가 동시에 만드는 PDF 수
+    max-attempts: ${PDF_MAX_ATTEMPTS:3}     # 이만큼 맡겨도 끝나지 않는 작업은 포기한다. 작업자를 계속 죽이는 작업이 대기열을 막지 않게 한다
+  lab.crash-on: ${PDF_CRASH_ON:0}           # 시험용. 이 번호의 검진 PDF 를 만들려고 하면 프로세스가 죽는다
+
+server.tomcat:
+  threads.max: ${THREADS:50}
+  mbeanregistry.enabled: true
+
+management:
+  server.port: 8081
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true

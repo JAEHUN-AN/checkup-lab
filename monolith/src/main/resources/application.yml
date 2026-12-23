@@ -1,0 +1,29 @@
+spring:
+  application.name: checkup
+  datasource:
+    # DB 가 둘이면 DB_HOSTS 에 "db1:5432,db2:5432" 처럼 모두 적고, DB_OPTIONS 에 주인을 찾아 붙으라는 설정을 준다(9단계)
+    url: jdbc:postgresql://${DB_HOSTS:${DB_HOST:localhost}:${DB_PORT:15432}}/${DB_NAME:checkup}${DB_OPTIONS:}
+    username: ${DB_USER:checkup}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: web                 # 요청을 처리하는 스레드가 쓰는 연결 풀
+      # DB 연결을 기다리는 시간. v2 는 2초로 준다. SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT 으로 주면 안 된다.
+      # 스프링이 connection.timeout 으로도 읽어 설정을 채우는 도중에 연결을 열고, 풀이 먼저 시작돼 앱이 뜨지 못한다
+      connection-timeout: ${DB_WAIT_MS:30000}
+  mvc.problemdetails.enabled: true
+
+checkup.pdf:
+  mode: inline      # inline = v1, 요청한 스레드가 PDF 를 만든다 / queue = v2, 접수만 하고 전용 작업자가 만든다
+  workers: 2        # queue 일 때 작업자 스레드 수. PDF 가 한꺼번에 쓸 수 있는 코어 수의 상한이다
+  replicas: 1       # 이 앱을 몇 개 띄웠는가. 2 이상이면 시작할 때 남의 작업을 되돌리지 않는다
+  max-attempts: ${PDF_MAX_ATTEMPTS:3}      # 이만큼 맡아도 끝나지 않는 작업은 포기한다. 프로세스를 계속 죽이는 작업 하나가 전체를 세우지 않게 한다
+
+checkup.lab.crash-on: ${PDF_CRASH_ON:0}      # 시험용. 이 번호의 검진 PDF 를 만들려고 하면 프로세스가 죽는다
+
+server.tomcat.mbeanregistry.enabled: true   # 요청 스레드 사용량 지표
+
+management:
+  server.port: 8081      # 요청 스레드가 다 차도 상태와 지표는 답하게 따로 연다
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true
+  metrics.distribution.percentiles-histogram.http.server.requests: true

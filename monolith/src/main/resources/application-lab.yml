@@ -1,0 +1,4 @@
+# 부하 시험용 — 가짜 환자·예약 자리·검진 결과를 함께 넣는다
+spring.flyway.locations: classpath:db/migration,classpath:db/seed
+# 가짜 데이터(V100)를 넣은 뒤에 추가된 구조 변경(V2~)도 적용한다
+spring.flyway.out-of-order: true

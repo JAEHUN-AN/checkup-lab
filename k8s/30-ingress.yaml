@@ -1,0 +1,23 @@
+# 파드가 갑자기 죽으면 입구가 그 파드로 보낸 요청은 연결이 되지 않는다. 그때는 다른 파드로 다시 보낸다.
+# 요청 내용이 이미 넘어간 뒤에는 다시 보내지 않는다. 그래서 예약처럼 두 번 하면 안 되는 요청에도 쓸 수 있다
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata: {name: retry, namespace: checkup}
+spec:
+  retry: {attempts: 3, initialInterval: 50ms}
+---
+# 밖에서 들어온 요청을 경로에 따라 서비스로 나눈다 (k3s 에 들어 있는 Traefik 이 처리한다)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: checkup
+  namespace: checkup
+  annotations: {traefik.ingress.kubernetes.io/router.middlewares: checkup-retry@kubernetescrd}
+spec:
+  rules:
+    - http:
+        paths:
+          - {path: /bookings, pathType: Prefix, backend: {service: {name: booking, port: {name: http}}}}
+          - {path: /hospitals, pathType: Prefix, backend: {service: {name: booking, port: {name: http}}}}
+          - {path: /results, pathType: Prefix, backend: {service: {name: result-api, port: {name: http}}}}
+          - {path: /pdf-jobs, pathType: Prefix, backend: {service: {name: result-api, port: {name: http}}}}

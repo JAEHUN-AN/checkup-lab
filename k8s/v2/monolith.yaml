@@ -1,0 +1,76 @@
+# 모놀리스(v2)를 v3 와 같은 노드에 2개 띄운다. 서비스를 나누지 않고 개수만 늘리면 어디까지 되는지 본다.
+# node deploy/v3.mjs workers monolith-2 가 v3 의 서비스를 모두 내린 뒤 이것을 올린다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monolith
+  namespace: checkup
+  labels: {app.kubernetes.io/name: monolith, app.kubernetes.io/part-of: checkup}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: monolith}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 1, maxSurge: 0}      # 4GB 노드에 1.9GB 가 셋은 들어가지 않는다. 하나씩 내리고 새로 띄운다
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: monolith, app.kubernetes.io/part-of: checkup}
+    spec:
+      nodeSelector: {role: app}
+      tolerations:
+        - {key: dedicated, value: app, effect: NoSchedule}
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: app
+          image: checkup-monolith:latest
+          imagePullPolicy: Never
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: manage, containerPort: 8081}
+          envFrom:
+            - configMapRef: {name: checkup-config}
+          env:
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: checkup-monolith, key: DB_PASSWORD}}
+            - {name: CHECKUP_PDF_MODE, value: queue}
+            - {name: CHECKUP_PDF_WORKERS, value: "1"}          # 둘이 1개씩이면 동시에 만드는 PDF 는 v2, v3 와 같은 2건이다
+            - {name: CHECKUP_PDF_REPLICAS, value: "2"}         # 다시 뜰 때 남의 작업을 되돌리지 않는다
+            - {name: DB_WAIT_MS, value: "2000"}                # DB 연결을 2초 넘게 기다리지 않는다
+            - {name: JAVA_TOOL_OPTIONS, value: "-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Duser.timezone=Asia/Seoul"}
+          resources:
+            requests: {cpu: 1400m, memory: 1920Mi}
+            limits: {cpu: "3", memory: 1920Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: manage}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: manage}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: monolith, namespace: checkup}
+spec:
+  selector: {app.kubernetes.io/name: monolith}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+# v3 의 입구(k8s/30-ingress.yaml)와 이름이 같다. 모든 경로를 모놀리스로 돌린다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: checkup, namespace: checkup, annotations: {traefik.ingress.kubernetes.io/router.middlewares: checkup-retry@kubernetescrd}}
+spec:
+  rules:
+    - http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: monolith, port: {name: http}}}}
