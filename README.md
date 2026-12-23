@@ -1,6 +1,6 @@
 # checkup-lab
 
-건강검진 예약(가볍고 급함)과 결과지 PDF(무겁고 덜 급함)를 한 프로세스에서 돌려 무너뜨리고, 서비스 분리로 해결하는 학습 프로젝트. 단계별 도식은 [웹페이지](https://jaehun-an.github.io/checkup-lab/)에서 본다. 계획과 측정값은 [PLAN.md](PLAN.md), 도식의 원본은 [docs/index.html](docs/index.html)에 있다.
+건강검진 예약(가볍고 급함)과 결과지 PDF(무겁고 덜 급함)를 한 프로세스에서 돌려 무너뜨리고, 서비스 분리로 해결하는 학습 프로젝트. 단계별 도식은 [웹페이지](https://jaehun-an.github.io/checkup-lab/#stage-1)에서 본다. 계획과 측정값은 [PLAN.md](PLAN.md), 도식의 원본은 [docs/index.html](docs/index.html)에 있다.
 
 **결론 한 줄**: 이 크기의 서비스라면 무거운 일을 대기열로 떼어 낸 모놀리스를 2개 띄우는 것으로 충분하다. 나누는 이유는 속도가 아니라 한쪽의 사고를 가두는 데 있다. 근거는 PLAN 14절.
 
