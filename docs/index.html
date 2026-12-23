@@ -49,7 +49,9 @@ th{font-size:14px;color:var(--soft);font-weight:600}
 .steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:600}
-.steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--c);opacity:.45}
+.steps li::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--c);opacity:.45}
+.steps li:last-child::after{display:none}
+@media(max-width:942px){.two>.steps+.steps{margin-top:-32px}.two>.steps:not(:last-child)>li:last-child::after{display:block}}
 .steps small{display:block;font-size:15px;color:var(--soft)}
 .load{display:grid;gap:20px}
 .row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px 16px;align-items:center}
@@ -61,14 +63,17 @@ th{font-size:14px;color:var(--soft);font-weight:600}
 .plain-bar::after{display:none}
 .stack{display:flex;height:44px}.stack i{background:var(--c)}
 .row>div>small{margin-top:6px}
-.scroll>table{min-width:560px}.scroll>table.narrow{min-width:0}
+.scroll.wide::before{content:"옆으로 밀어서 보기 →";position:sticky;left:0;display:block;width:max-content;margin-bottom:8px;font-size:14px;font-weight:600;opacity:.85}
+.scroll.more{mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .limit{position:relative;height:24px;font-size:14px;font-weight:600}
 .limit span{position:absolute;left:54.545%;transform:translateX(-50%);white-space:nowrap}
 .key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
 .key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:var(--c)}
 .prose th,.prose td{text-align:left}
 ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
-@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:minmax(0,1fr)}.bar::after{top:0}th,td{padding:9px 4px}}
+@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:minmax(0,1fr)}.bar::after{top:0}th,td{padding:9px 4px}
+.five,.five :is(thead,tbody){display:block}.five{font-size:clamp(12px,3.75vw,14px)}.five tr{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.five :is(th,td){border:0;padding:0 2px 9px}.five td:first-child{grid-column:1/-1;padding:9px 2px 4px;font-weight:600}.five th:first-child{display:none}.five th{align-self:end}}
 </style>
 </head>
 <body>
@@ -547,7 +552,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band wash"><div class="in two">
     <div>
       <h2>작업자 수가 손잡이다</h2>
-      <div class="scroll"><table class="narrow">
+      <div class="scroll" style="margin-block:8px 16px"><table>
         <thead><tr><th>폭주 60초</th><th>작업자 2개</th><th>작업자 3개</th></tr></thead>
         <tbody>
           <tr><td>예약 95% 응답</td><td>38~51ms</td><td>83ms</td></tr>
@@ -638,7 +643,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band"><div class="in">
     <h2>폭주 10분 동안 예약은 한 건도 실패하지 않았다</h2>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>통과 기준</th><th>목표</th><th>v3 결과</th></tr></thead>
       <tbody>
         <tr><td>예약 95% 응답</td><td>0.3초 이하</td><td>24ms</td></tr>
@@ -672,7 +677,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band wash"><div class="in">
     <h2>같은 3코어에서 예약은 v3가, PDF는 v2가 낫다</h2>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>v2</th><th>v3</th></tr></thead>
       <tbody>
         <tr><td>예약 성공</td><td>100%</td><td>100%</td></tr>
@@ -716,7 +721,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       </div>
       <figcaption>5초마다 완성한 PDF를 초당 건수로 나타냈다. 새 파드가 뜰 때까지 12초 동안 멈췄고, 데워지는 30초 동안은 초당 7~13건에 그쳤다. 부하가 끝난 뒤에는 초당 22~35건을 만들었다.</figcaption>
     </figure>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>폭주 60초</th><th>그대로 둘 때 (3번)</th><th>작업자 파드를 지울 때 (1번)</th></tr></thead>
       <tbody>
         <tr><td>예약 성공</td><td>100%</td><td>100%</td></tr>
@@ -731,7 +736,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band wash"><div class="in">
     <h2>예약 서비스를 다시 배포한 37초 동안 실패는 0건이었다</h2>
     <p>바쁨 부하(초당 예약 100, 조회 300, PDF 20)를 120초 걸고 15초째에 예약 서비스를 다시 배포했다. 새 파드가 준비된 뒤에 옛 파드를 내리는 방식으로 2개를 차례로 바꿨다.</p>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>바쁨 부하</th><th>배포 없이 (3번)</th><th>배포하는 동안 (1번)</th></tr></thead>
       <tbody>
         <tr><td>실패한 요청</td><td>0건</td><td>0건 (52,802건 중)</td></tr>
@@ -750,7 +755,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       <div class="row"><div><strong>기본값(Serial), 37%</strong><small>일한 시간 중 멈춘 비율</small></div><div class="bar plain-bar"><i></i><i style="width:37%"></i></div></div>
       <div class="row"><div><strong>G1 지정, 15%</strong><small>일한 시간 중 멈춘 비율</small></div><div class="bar plain-bar"><i></i><i style="width:15%"></i></div></div>
     </div>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>기본값(Serial)</th><th>G1 지정</th></tr></thead>
       <tbody>
         <tr><td>PDF 작업자가 쓴 CPU</td><td>1.3~1.4코어</td><td>1.8~1.9코어</td></tr>
@@ -820,7 +825,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band"><div class="in">
     <h2>예상과 실제</h2>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>사고</th><th>예상한 실패</th><th>실제 실패</th><th>끊긴 시간</th></tr></thead>
       <tbody>
         <tr><td>v3 PDF 작업자를 죽임</td><td>0건</td><td>0건</td><td>PDF 완성 7초</td></tr>
@@ -851,7 +856,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       </div>
       <figcaption>연결을 2초 넘게 기다리지 않게 하고, 연결이 하나도 없으면 문을 닫아 바로 답하게 했다. 1초마다 요청 하나만 들여보내 DB가 돌아왔는지 본다.</figcaption>
     </figure>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>DB를 20초 끊은 시험</th><th>고치기 전</th><th>고친 뒤</th></tr></thead>
       <tbody>
         <tr><td>뒤늦게 저장된 예약</td><td>735건</td><td>0건</td></tr>
@@ -866,7 +871,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band"><div class="in">
     <h2>서비스를 나누지 않아도 2개를 띄우면 예약은 거의 끊기지 않는다</h2>
     <p>v3의 예약이 끊기지 않은 것이 나눠서인지, 2개를 띄워서인지 가리려고 모놀리스 2개를 같은 3코어, 4GB 노드에 올려 같은 시험을 했다.</p>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th></th><th>모놀리스 1개 (v2)</th><th>모놀리스 2개</th><th>서비스 분리 (v3)</th></tr></thead>
       <tbody>
         <tr><td>프로세스 하나를 죽임</td><td>약 1,600건 실패, 4초 끊김</td><td>28~48건 실패</td><td>예약 쪽 21~80건, PDF 쪽 0건</td></tr>
@@ -882,7 +887,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band wash"><div class="in">
     <h2>나쁜 작업 하나가 계속 죽이면, 나눈 쪽만 예약을 지켰다</h2>
     <p>더 무서운 사고는 결과지 한 건이 만들 때마다 프로세스를 죽이는 것이다. 다시 떠도 같은 작업을 집어 또 죽는다. 그런 작업을 한 건 넣어 보았다. 시도 횟수 제한이 없던 것을 이때 찾아서, 3번 맡겨도 끝나지 않으면 포기하게 고쳤다.</p>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th></th><th>실패한 요청</th><th>예약이 끊긴 시간</th><th>PDF가 멈춘 시간</th></tr></thead>
       <tbody>
         <tr><td>모놀리스 1개, 제한 없음</td><td>거의 전부</td><td>돌아오지 못함</td><td>돌아오지 못함</td></tr>
@@ -933,7 +938,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band"><div class="in">
     <h2>3코어가 꽉 찬 노드에서는 작업자를 늘려도 빨라지지 않는다</h2>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>연말 폭주 60초 (각 3번)</th><th>큰 작업자 1개</th><th>작은 작업자 3개</th><th>1~3개 자동</th></tr></thead>
       <tbody>
         <tr><td>폭주 중 PDF 처리</td><td>초당 19~22건</td><td>14~20건</td><td>5~6건</td></tr>
@@ -959,7 +964,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band"><div class="in">
     <h2>노드에 여유가 있어도 2분 안에는 손해였다</h2>
     <p>노드가 꽉 차서 진 것이라면 여유가 있을 때는 이길 것으로 보았다. 그래서 1코어 넘게 남는 바쁨 부하(초당 예약 100, 조회 300, PDF 20)를 120초 걸었다. 작은 작업자 하나는 초당 약 15건밖에 만들지 못한다. 예상은 틀렸다.</p>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>바쁨 부하 120초 (각 2번)</th><th>1개 고정</th><th>3개 고정</th><th>1~3개 자동</th></tr></thead>
       <tbody>
         <tr><td>밀린 PDF가 가장 많을 때</td><td>569~721건</td><td>26~263건</td><td>852~964건</td></tr>
@@ -982,7 +987,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       <div class="key"><span style="--c:var(--gray)">1개 고정</span><span style="--c:var(--red)">자동, 30초 뒤 줄임</span><span style="--c:var(--blue)">자동, 5분 뒤 줄임</span></div>
       <figcaption>위는 밀린 PDF 수, 아래는 30초 뒤 줄이는 자동이 띄운 작업자 수다. 자동은 약 3분부터 1개 고정보다 덜 밀린다. 30초 만에 줄인 쪽은 9분쯤 다 비우고 1개로 줄이자마자 다시 밀렸고, 5분을 기다린 쪽은 끝까지 밀리지 않았다.</figcaption>
     </figure>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>바쁨 부하 10분 (각 1번)</th><th>1개 고정</th><th>자동, 30초 뒤 줄임</th><th>자동, 5분 뒤 줄임</th></tr></thead>
       <tbody>
         <tr><td>밀린 PDF가 가장 많을 때</td><td>3,078건</td><td>1,052건</td><td>885건</td></tr>
@@ -1059,7 +1064,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band"><div class="in">
     <h2>다섯 가지 모양을 나란히 놓으면</h2>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="five">
       <thead><tr><th></th><th>v1 모놀리스</th><th>v2 떼어 냄</th><th>v2 2개</th><th>v3 나눔</th><th>v4 자동</th></tr></thead>
       <tbody>
         <tr><td>폭주 때 예약 성공</td><td>5.6~9%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
@@ -1097,7 +1102,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   <section class="band"><div class="in">
     <h2>시작할 때 적은 이유 셋은 맞았나</h2>
-    <div class="scroll"><table class="narrow prose">
+    <div class="scroll"><table class="prose">
       <thead><tr><th>나누면 얻는다고 적은 것</th><th>확인한 것</th></tr></thead>
       <tbody>
         <tr><td>PDF가 밀려도 예약은 빠르다</td><td>맞다. 하지만 나누지 않은 v2도 100% 지켰다. 나눠서 더 얻은 것은 95% 응답 약 20ms다</td></tr>
@@ -1259,7 +1264,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 </svg>
       </div>
     </figure>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>주 DB만 고립된 사고</th><th>비동기 복제</th><th>동기 복제</th></tr></thead>
       <tbody>
         <tr><td>예약이 끊긴 시간</td><td>15~16초</td><td>26~27초</td></tr>
@@ -1287,7 +1292,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       <div class="key"><span style="--c:#7cc4f0">제대로 처리</span><span style="--c:#c9d6de">일부만 처리</span><span style="--c:#ff8d78">거의 처리하지 못함</span></div>
       <figcaption>세로선은 네트워크를 끊은 때와 되돌린 때다. 요청은 90초까지 보냈다.</figcaption>
     </figure>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>주 DB의 네트워크가 말없이 끊김</th><th>기본값</th><th>고친 설정</th></tr></thead>
       <tbody>
         <tr><td>예약이 끊긴 시간</td><td>28~34초</td><td>20~22초</td></tr>
@@ -1302,7 +1307,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   <section class="band"><div class="in">
     <h2>동기 복제가 평소에 내는 값은 예약 한 건에 2~4ms다</h2>
     <p>비동기와 동기를 20초씩 번갈아 여섯 번씩 재서, 노트북에서 도는 다른 일이 양쪽에 똑같이 섞이게 했다. 부하는 초당 예약 100건, 조회 300건이고 PDF는 뺐다.</p>
-    <div class="scroll"><table class="narrow">
+    <div class="scroll"><table>
       <thead><tr><th>응답 시간</th><th>비동기 복제</th><th>동기 복제</th><th>짝마다의 차이</th></tr></thead>
       <tbody>
         <tr><td>예약 중앙값</td><td>4.5ms</td><td>6.9ms</td><td><strong>+2.4ms (2.2~3.6)</strong></td></tr>
@@ -1342,9 +1347,17 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
   // 단계를 마치면 done 을 true 로 바꾸고 <article id="stage-N"> 을 추가한다
   const stages = [
     ['모놀리스 v1', true], ['부하 시나리오', true], ['v1 무너뜨리기', true], ['모놀리스 개선 v2', true],
-    ['서비스 분리 v3', true], ['장애 시험', true], ['자동 확장 v4', true], ['결과 정리', true], ['DB 를 둘로', true]];
+    ['서비스 분리 v3', true], ['장애 시험', true], ['자동 확장 v4', true], ['결과 정리', true], ['DB를 둘로', true]];
   const list = document.getElementById('stages');
   const latest = stages.reduce((n, s, i) => s[1] ? i + 1 : n, 1);
+  const scrolls = document.querySelectorAll('article .scroll');
+  function edges() {       // 화면보다 넓으면 wide(밀어 보라는 글), 오른쪽이 더 남았으면 more(흐린 끝)
+    scrolls.forEach(s => {
+      const rest = s.scrollWidth - s.clientWidth;
+      s.classList.toggle('wide', rest > 4);
+      s.classList.toggle('more', rest - s.scrollLeft > 4);
+    });
+  }
   function show() {
     const m = location.hash.match(/^#stage-(\d+)$/);
     const now = m && stages[m[1] - 1]?.[1] ? +m[1] : latest;
@@ -1353,12 +1366,15 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
       ? `<a href="#stage-${i + 1}"${i + 1 === now ? ' aria-current="page"' : ''}>${i + 1}. ${name}</a>`
       : `<span>${i + 1}. ${name} (예정)</span>`}</li>`).join('');
     center();
+    edges();
   }
   function center() {      // 단계가 많아 목차가 넘치면 지금 보는 단계가 가운데 오게 옮긴다
     const here = list.querySelector('[aria-current]');
     if (here) list.scrollLeft += here.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - here.offsetWidth) / 2;
   }
-  addEventListener('resize', center);
+  addEventListener('resize', () => { center(); edges(); });
+  scrolls.forEach(s => s.addEventListener('scroll', edges, { passive: true }));
+  document.fonts.ready.then(edges);      // 글꼴이 늦게 오면 표의 폭이 바뀐다
   addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
   show();
 
@@ -1366,7 +1382,7 @@ ul.plain{margin:12px 0 0;padding-left:20px}ul.plain li{margin-bottom:8px}
 
   const warm = [159, 99, 77, 66, 63];   // 예열 25초마다 PDF 한 건당 앱 CPU(ms)
   document.getElementById('warm').innerHTML = warm.map((ms, i) =>
-    `<div class="row"><div>${i * 25}~${(i + 1) * 25}초</div><div class="bar plain-bar"><i></i><i style="width:${ms / 180 * 100}%"></i><b>${ms}ms</b></div></div>`).join('');
+    `<div class="row"><div>${i * 25}~${(i + 1) * 25}초</div><div class="bar plain-bar"><i></i><i style="width:${ms / 200 * 100}%"></i><b>${ms}ms</b></div></div>`).join('');
 
   const max = 5.5;   // 막대 전체 폭 = 5.5코어, 한도선 위치 = 3 / 5.5
   const load = [['평소', '초당 예약 50, 조회 150, PDF 5', 0.12, 0.29, '0.4코어'],
